@@ -196,18 +196,25 @@
 
 ### 通道一：本地 `keystore.properties`
 
+`release/jiaowen-release.jks` 是**你自己的正式签名密钥**，不会随仓库提供，需要首次发版前生成一次（如果已有该应用的旧 keystore，请直接复用，不要重新生成）：
+
 ```bash
 mkdir -p release
 keytool -genkeypair -v \
   -keystore release/jiaowen-release.jks \
   -alias jiaowen -keyalg RSA -keysize 4096 -validity 10000 \
-  -storepass '<你的存储密码>' -keypass '<你的密钥密码>' \
+  -storepass '<存储密码>' -keypass '<同一个密码>' \
   -dname "CN=JiaoWen, OU=Release, O=JiaoWen, L=Hangzhou, ST=Zhejiang, C=CN"
+
+# 确认密钥已生成
+keytool -list -keystore release/jiaowen-release.jks -alias jiaowen
 
 cp keystore.properties.example keystore.properties
 # 编辑 keystore.properties，填入真实密码；storeFile=release/jiaowen-release.jks
 ./gradlew :app:assembleRelease
 ```
+
+> JDK 9+ 的 `keytool` 默认生成 PKCS12 keystore，`-keypass` 与 `-storepass` 不一致时会被忽略并产生告警，导致 Gradle 用不同的 `keyPassword` 签名失败；因此建议两个密码保持一致。若确实需要不同密码，请在 `keytool` 命令中加 `-storetype JKS`，并在 `keystore.properties` 中填写对应的两个密码。请妥善备份 keystore 与密码：丢失后已安装用户将无法通过应用内更新覆盖升级。
 
 `keystore.properties`、`*.jks`、`*.keystore`、`release/` 均已在 `.gitignore` 中，禁止入库。
 
@@ -281,14 +288,15 @@ on:
 | Repository secret | `ANDROID_KEYSTORE_BASE64` | 正式 release keystore 文件的 Base64 文本 | macOS：`base64 -i release/jiaowen-release.jks`；Linux：`base64 -w 0 release/jiaowen-release.jks`。工作流会自动去掉换行与空格，多行 Base64 可直接粘贴 |
 | Repository secret | `ANDROID_KEYSTORE_PASSWORD` | keystore 的 store password | 与本地 `keystore.properties` 的 `storePassword` 相同 |
 | Repository secret | `ANDROID_KEY_ALIAS` | 密钥别名，例如 `jiaowen` | 与 `keyAlias` 相同 |
-| Repository secret | `ANDROID_KEY_PASSWORD` | 密钥密码 | 与 `keyPassword` 相同（可与 store password 相同） |
+| Repository secret | `ANDROID_KEY_PASSWORD` | 密钥密码 | 与 `keyPassword` 相同；建议与 store password 保持一致（PKCS12 默认行为） |
 | 自动提供，无需配置 | `GITHUB_TOKEN` | 工作流使用 `${{ github.token }}` | 工作流已声明 `permissions: contents: write`；若组织策略限制默认令牌写权限，需在仓库/组织 Actions 设置中允许（Settings → Actions → General → Workflow permissions：Read and write permissions，或放行组织策略） |
 | Repository variable | **无** | — | 工作流不需要任何 `vars.*`：更新源自动取 `github.repository`，tag 自动取 `github.ref_name`，版本由 tag 计算 |
 
 也可用 GitHub CLI 一次性写入四个 secret（在仓库目录执行）：
 
 ```bash
-gh secret set ANDROID_KEYSTORE_BASE64 < <(base64 -i release/jiaowen-release.jks | tr -d '\n')
+# 先生成正式 keystore（见第 7 节），再执行：
+base64 -i release/jiaowen-release.jks | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD
 gh secret set ANDROID_KEY_ALIAS --body 'jiaowen'
 gh secret set ANDROID_KEY_PASSWORD
