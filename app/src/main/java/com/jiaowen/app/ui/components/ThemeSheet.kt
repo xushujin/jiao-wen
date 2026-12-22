@@ -164,7 +164,7 @@ private fun ThemeOptionRow(
             .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 主题缩略预览：以该主题的底色、朱漆与浅木色组成三枚小色条
+        // 主题缩略预览：以该主题的底色、朱漆与浅木色组成三色小条
         Box(
             modifier = Modifier
                 .size(56.dp)

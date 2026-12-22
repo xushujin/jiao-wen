@@ -8,19 +8,15 @@ import org.junit.Test
 class JiaobeiRulesTest {
 
     @Test
-    fun `eight masks map to expected verdicts`() {
-        // bit0/bit1/bit2 自左至右，1 = 阳，0 = 阴
+    fun `four masks map to traditional verdicts`() {
+        // bit0 = 左枚，bit1 = 右枚；1 = 阳（平面），0 = 阴（凸面）
         val expected = mapOf(
-            0 to Verdict.YIN,   // 阴阴阴（三阴）
-            1 to Verdict.YIN,   // 阳阴阴（二阴一阳）
-            2 to Verdict.YIN,   // 阴阳阴（二阴一阳）
-            3 to Verdict.SHENG, // 阳阳阴（一阴二阳）
-            4 to Verdict.YIN,   // 阴阴阳（二阴一阳）
-            5 to Verdict.SHENG, // 阳阴阳（一阴二阳）
-            6 to Verdict.SHENG, // 阴阳阳（一阴二阳）
-            7 to Verdict.YANG,  // 阳阳阳（三阳）
+            0 to Verdict.YIN,   // 阴阴 → 两阴 → 阴杯
+            1 to Verdict.SHENG, // 阳阴 → 一阴一阳 → 圣杯
+            2 to Verdict.SHENG, // 阴阳 → 一阴一阳 → 圣杯
+            3 to Verdict.YANG,  // 阳阳 → 两阳 → 阳杯（笑杯）
         )
-        assertEquals(8, expected.size)
+        assertEquals(4, expected.size)
         expected.forEach { (mask, verdict) ->
             assertEquals("mask=$mask", verdict, JiaobeiRules.verdictForMask(mask))
             assertEquals("mask=$mask", verdict, JiaobeiRules.verdictFor(JiaobeiRules.facesFromMask(mask)))
@@ -28,25 +24,26 @@ class JiaobeiRulesTest {
     }
 
     @Test
-    fun `verdict distribution matches simplified rule probabilities`() {
-        val counts = (0 until 8).groupingBy { JiaobeiRules.verdictForMask(it) }.eachCount()
-        assertEquals(3, counts[Verdict.SHENG])
+    fun `verdict distribution matches traditional pair rule`() {
+        val counts = (0 until 4).groupingBy { JiaobeiRules.verdictForMask(it) }.eachCount()
+        assertEquals(2, counts[Verdict.SHENG])
         assertEquals(1, counts[Verdict.YANG])
-        assertEquals(4, counts[Verdict.YIN])
+        assertEquals(1, counts[Verdict.YIN])
     }
 
     @Test
     fun `mask and faces round trip for all combinations`() {
-        for (mask in 0 until 8) {
+        for (mask in 0 until 4) {
             val faces = JiaobeiRules.facesFromMask(mask)
-            assertEquals(3, faces.size)
+            assertEquals(2, faces.size)
             assertEquals(mask, JiaobeiRules.maskOf(faces))
         }
         assertEquals(
-            listOf(CupFace.YANG, CupFace.YIN, CupFace.YANG),
-            JiaobeiRules.facesFromMask(5),
+            listOf(CupFace.YANG, CupFace.YIN),
+            JiaobeiRules.facesFromMask(1),
         )
-        assertEquals("阳 · 阴 · 阳", JiaobeiRules.formatFaces(JiaobeiRules.facesFromMask(5)))
+        assertEquals("阳 · 阴", JiaobeiRules.formatFaces(JiaobeiRules.facesFromMask(1)))
+        assertEquals("阴 · 阳", JiaobeiRules.formatFaces(JiaobeiRules.facesFromMask(2)))
     }
 
     @Test
@@ -58,78 +55,83 @@ class JiaobeiRulesTest {
     }
 
     @Test
-    fun `sheng reading is complete and positive`() {
-        val reading = JiaobeiRules.readingForMask(3) // 阳阳阴 = 一阴二阳
+    fun `sheng reading uses one yin one yang`() {
+        val reading = JiaobeiRules.readingForMask(1)
         assertEquals(Verdict.SHENG, reading.verdict)
         assertEquals("圣杯", reading.verdict.title)
         assertEquals("圣筊", reading.verdict.alias)
         assertEquals("阴阳相济，其兆为吉。", reading.poem)
+        assertTrue(reading.summary.contains("一阴一阳"))
         assertTrue(reading.summary.contains("可行"))
         assertTrue(reading.advice.startsWith("宜："))
     }
 
     @Test
-    fun `yang reading is the laughing cup for three yang`() {
-        val reading = JiaobeiRules.readingForMask(7)
+    fun `yang reading is the laughing cup for two flat faces`() {
+        val reading = JiaobeiRules.readingForMask(3)
         assertEquals(Verdict.YANG, reading.verdict)
         assertEquals("阳杯", reading.verdict.title)
         assertEquals("笑杯", reading.verdict.alias)
-        assertEquals("三阳并见，笑而不答。", reading.poem)
+        assertEquals("两阳并见，笑而不答。", reading.poem)
+        assertTrue(reading.summary.contains("两枚皆阳"))
         assertTrue(reading.summary.contains("问得更具体"))
     }
 
     @Test
-    fun `yin reading distinguishes two yin one yang from three yin`() {
-        val oneYang = JiaobeiRules.readingForMask(1)
-        val threeYin = JiaobeiRules.readingForMask(0)
-        assertEquals(Verdict.YIN, oneYang.verdict)
-        assertEquals(Verdict.YIN, threeYin.verdict)
-        assertNotEquals(oneYang.poem, threeYin.poem)
-        assertNotEquals(oneYang.summary, threeYin.summary)
-        assertTrue(oneYang.summary.contains("暂未获允"))
-        assertTrue(threeYin.summary.contains("宜守不宜进"))
-        // 三个二阴一阳的组合共享同一段解读文案（faces 字段随筊面排列而不同）
-        listOf(2, 4).forEach { mask ->
-            val other = JiaobeiRules.readingForMask(mask)
-            assertEquals(oneYang.verdict, other.verdict)
-            assertEquals(oneYang.poem, other.poem)
-            assertEquals(oneYang.summary, other.summary)
-            assertEquals(oneYang.advice, other.advice)
-        }
+    fun `yin reading is for two convex faces`() {
+        val reading = JiaobeiRules.readingForMask(0)
+        assertEquals(Verdict.YIN, reading.verdict)
+        assertEquals("阴杯", reading.verdict.title)
+        assertEquals("阴筊", reading.verdict.alias)
+        assertEquals("两阴并见，其兆主静。", reading.poem)
+        assertTrue(reading.summary.contains("两枚皆阴"))
+        assertTrue(reading.summary.contains("守不宜进"))
+    }
+
+    @Test
+    fun `both sheng masks share the same reading text`() {
+        val left = JiaobeiRules.readingForMask(1)
+        val right = JiaobeiRules.readingForMask(2)
+        assertEquals(left.verdict, right.verdict)
+        assertEquals(left.poem, right.poem)
+        assertEquals(left.summary, right.summary)
+        assertEquals(left.advice, right.advice)
+        assertNotEquals(left.faces, right.faces)
     }
 
     @Test
     fun `share text contains question faces verdict reading and disclaimer`() {
         val text = JiaobeiRules.formatShareText(
             question = "  此行顺遂否？ ",
-            mask = 6, // 阴阳阳 → 圣杯
-            timeText = "2026年12月21日 17:30",
+            mask = 1, // 阳阴 → 圣杯
+            timeText = "2026年12月22日 10:30",
         )
+        assertTrue(text.contains("【筊问】掷筊问事"))
         assertTrue(text.contains("所问：此行顺遂否？"))
-        assertTrue(text.contains("三筊：阴 · 阳 · 阳（自左至右）"))
+        assertTrue(text.contains("筊面：阳 · 阴（自左至右）"))
         assertTrue(text.contains("卦象：圣杯（圣筊）"))
         assertTrue(text.contains("签语：阴阳相济，其兆为吉。"))
         assertTrue(text.contains("建议：宜：主动沟通，着手推进；行稳则致远。"))
-        assertTrue(text.contains("2026年12月21日 17:30"))
+        assertTrue(text.contains("2026年12月22日 10:30"))
         assertTrue(text.contains("仅供民俗文化体验与娱乐"))
         assertTrue(!text.contains("  ")) // 问题已去除首尾空白
     }
 
     @Test
     fun `rule summary lists all three verdicts`() {
-        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("一阴二阳为圣杯"))
-        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("三阳为阳杯"))
-        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("其余为阴杯"))
+        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("一阴一阳为圣杯"))
+        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("两阳为阳杯"))
+        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("两阴为阴杯"))
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun `two cups are rejected`() {
-        JiaobeiRules.verdictFor(listOf(CupFace.YIN, CupFace.YANG))
+    fun `single cup is rejected`() {
+        JiaobeiRules.verdictFor(listOf(CupFace.YIN))
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun `mask out of range is rejected`() {
-        JiaobeiRules.facesFromMask(8)
+        JiaobeiRules.facesFromMask(4)
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -139,6 +141,6 @@ class JiaobeiRulesTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun `maskOf rejects wrong cup count`() {
-        JiaobeiRules.maskOf(listOf(CupFace.YIN))
+        JiaobeiRules.maskOf(listOf(CupFace.YIN, CupFace.YANG, CupFace.YIN))
     }
 }

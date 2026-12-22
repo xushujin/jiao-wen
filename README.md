@@ -1,8 +1,8 @@
 # 筊问 JiaoWen
 
-> 以三枚筊杯，问一件心事。
+> 以一对筊杯，问一件心事。
 
-**JiaoWen（筊问）** 是一个用 **Kotlin + Jetpack Compose** 写成的原生 Android 应用：写下问题，轻摇手机（陀螺仪 + 加速度计）或点按按钮投掷三枚筊杯，查看阴 / 阳 / 圣杯结果与简明解读，并自动记入本机卦历。界面采用新拟态（Neumorphism）语言与民俗配色，支持四套主题、分享、关于页与基于 GitHub Releases 的应用内更新。
+**JiaoWen（筊问）** 是一个用 **Kotlin + Jetpack Compose** 写成的原生 Android 应用：写下问题，轻摇手机（陀螺仪 + 加速度计）或点按按钮投掷一对筊杯，查看阴 / 阳 / 圣杯结果与简明解读，并自动记入本机卦历。界面采用新拟态（Neumorphism）语言与民俗配色，支持四套主题、分享、关于页与基于 GitHub Releases 的应用内更新。
 
 <p>
   <img src="docs/screenshots/01-home-cinnabar.png" width="220" alt="问卦页 · 朱砂" />
@@ -10,8 +10,8 @@
   <img src="docs/screenshots/04-theme-sheet.png" width="220" alt="主题面板" />
 </p>
 <p>
-  <img src="docs/screenshots/05-home-jade.png" width="220" alt="青岚主题" />
-  <img src="docs/screenshots/06-history-ink.png" width="220" alt="墨夜主题 · 卦历" />
+  <img src="docs/screenshots/05-home-ink.png" width="220" alt="墨夜主题 · 问卦页" />
+  <img src="docs/screenshots/06-about-ink.png" width="220" alt="墨夜主题 · 关于页" />
   <img src="docs/screenshots/08-update-progress.png" width="220" alt="应用内更新进度" />
 </p>
 
@@ -23,39 +23,40 @@
 
 ## 1. 功能
 
-- **问卦**：输入所问之事（最多 120 字，提供三条示例问题），默认通过陀螺仪 + 加速度计融合检测摇动 / 甩动触发投掷；三枚筊杯腾空翻转后落定，展示每枚阴 / 阳与总卦象（圣杯 / 阳杯 / 阴杯）、签语、解读与建议。
-- **降级手动投掷**：陀螺仪或加速度计任一缺失（`SensorAvailability.Unavailable`）时，界面显示「手动模式 · 原因」，并始终保留手动「投掷三筊」按钮；检测不到传感器、摇动幅度不足或用户不便摇动时都可手动投掷。
+- **问卦**：输入所问之事（最多 120 字，提供三条示例问题），默认通过陀螺仪 + 加速度计融合检测摇动 / 甩动触发投掷；一对筊杯腾空翻转、落地回弹后落定，展示每枚阴 / 阳与总卦象（圣杯 / 阳杯 / 阴杯）、签语、解读与建议。
+- **降级手动投掷**：陀螺仪或加速度计任一缺失（`SensorAvailability.Unavailable`）时，界面显示「手动模式 · 原因」，并始终保留手动「投掷筊杯」按钮；检测不到传感器、摇动幅度不足或用户不便摇动时都可手动投掷。
 - **卦历**：每次落定自动写入本机 Room 数据库；支持按全部 / 圣杯 / 阳杯 / 阴杯 / 收藏筛选，查看详情、收藏、分享、单条删除、清空全部（删除均有二次确认）。
-- **分享**：问卦结果与卦历详情均可调起系统分享面板，分享纯文本卦象（含问题、三筊、卦象、签语、解读、建议、时间与娱乐声明）。
+- **分享**：问卦结果与卦历详情均可调起系统分享面板，分享纯文本卦象（含问题、筊面、卦象、签语、解读、建议、时间与娱乐声明）。
 - **主题**：朱砂、青岚（浅色宣纸系）与墨夜、紫檀（深色夜读系）四套主题；切换后全局即时生效并持久化。全应用只有**一个**主题面板组件、**一份** DataStore 设置与**一个** `SettingsRepository`，界面不保存主题副本。
-- **关于页**：应用名、版本号（`BuildConfig.VERSION_NAME` / `VERSION_CODE`）、技术栈（由构建脚本从版本目录注入）、支持范围、权限说明、三筊规则与免责声明、应用更新。
+- **关于页**：应用名、版本号（`BuildConfig.VERSION_NAME` / `VERSION_CODE`）、技术栈（由构建脚本从版本目录注入）、支持范围、权限说明、掷筊规则与免责声明、应用更新。
 - **应用内更新**：从 GitHub Releases 最新正式版检查更新，展示版本说明与安装包大小；下载时显示百分比、进度条与已下载字节数，可取消；下载后校验 SHA-256（Release 提供 `digest` 时）、包名、versionCode 与签名证书；通过后经系统「安装未知应用」授权流程调起系统安装器，授权返回后自动继续安装。
 - **隐私**：问题与卦历只保存在本机；应用不申请存储、位置、相机、通讯录等权限，且 `allowBackup=false`、备份规则排除全部数据。
 
 > **范围说明（重要）**
 > 1. 需求中「原生 Android + Kotlin + Jetpack Compose」与「使用跨平台框架实现」互相冲突。本项目按更具体的前者实现为**原生 Android 应用**，未使用 Flutter / React Native / Compose Multiplatform；领域层（规则、随机、摇动检测、版本比较、解析、下载）保持纯 Kotlin / JVM，可独立测试与复用。
-> 2. 数据存储方案（需求占位符「【存储方案】」）选择 **Room 2.8.5（卦历，schema v2，显式迁移）+ DataStore Preferences 1.3.0（主题）**。
+> 2. 数据存储方案（需求占位符「【存储方案】」）选择 **Room 2.8.5（卦历，schema v3，显式迁移 1→2→3）+ DataStore Preferences 1.3.0（主题）**。
 > 3. 需求未给出 GitHub 仓库地址，本地默认更新源设为 `hatim/jiao-wen`（可在 `gradle.properties` 的 `updateRepo` 修改）；**CI 构建会用 `${{ github.repository }}` 自动覆盖**，因此推送到任意实际仓库后，Release 里的 APK 会自动指向该仓库。
-> 4. 「投掷三枚筊杯」在传统上多为两枚成对掷筊；本项目采用明确写出的简化三筊规则（见下节），并在应用内「三筊小识」与关于页向用户说明，不宣称是某一庙宇的权威科仪。
+> 4. 早期需求描述为「三枚筊杯」，但传统标准是一对两枚；已按传统标准修正为两枚（见第 2 节）。历史数据经显式 2→3 迁移保留卦象，应用内「掷筊小识」与关于页均说明：慎重场合常连续掷三次圣杯，这里的“三”指次数，不是筊杯数量。
 
 ---
 
-## 2. 三筊规则
+## 2. 掷筊规则（传统标准：一对两枚）
 
-三枚筊杯自左至右，每枚独立等概率落为阴（凸面朝上）或阳（平面朝上），8 种组合各 1/8。掩码 `faces_mask` 的第 0/1/2 位分别对应左/中/右，阳 = 1、阴 = 0。
+传统杯珓 / 筊杯是**一对两枚**，每枚都有一面凸（阴）与一面平（阳）。两枚落地后共 4 种组合，各 1/4；掩码 `faces_mask` 的第 0/1 位分别对应左 / 右，阳 = 1、阴 = 0。
 
 | 筊面（左→右） | 组合 | 卦象 | 概率 |
 | --- | --- | --- | --- |
-| 阴 阴 阴 | 三阴 | 阴杯 | 1/8 |
-| 阳 阴 阴 | 二阴一阳 | 阴杯 | 1/8 |
-| 阴 阳 阴 | 二阴一阳 | 阴杯 | 1/8 |
-| 阴 阴 阳 | 二阴一阳 | 阴杯 | 1/8 |
-| 阳 阳 阴 | 一阴二阳 | 圣杯（圣筊） | 1/8 |
-| 阳 阴 阳 | 一阴二阳 | 圣杯（圣筊） | 1/8 |
-| 阴 阳 阳 | 一阴二阳 | 圣杯（圣筊） | 1/8 |
-| 阳 阳 阳 | 三阳 | 阳杯（笑杯） | 1/8 |
+| 阴 阴 | 两阴（凸面朝上） | 阴杯（怒杯） | 1/4 |
+| 阳 阴 | 一阴一阳 | 圣杯（圣筊） | 1/4 |
+| 阴 阳 | 一阴一阳 | 圣杯（圣筊） | 1/4 |
+| 阳 阳 | 两阳（平面朝上） | 阳杯（笑杯） | 1/4 |
 
-合计：**圣杯 3/8、阳杯 1/8、阴杯 4/8**。规则与文案集中在 `domain/JiaobeiRules.kt`；`domain/TossGenerator.kt` 使用 `kotlin.random.Random` 自实现投掷，不使用现成占卜 / 随机结果库。结果仅供民俗文化体验与娱乐，不构成医疗、投资、法律等专业建议。
+合计：**圣杯 1/2、阳杯 1/4、阴杯 1/4**。民俗中「慎重起见连续掷三次圣杯」的“三”指**投掷次数**，不是筊杯数量。规则与文案集中在 `domain/JiaobeiRules.kt`；`domain/TossGenerator.kt` 使用 `kotlin.random.Random` 自实现投掷，不使用现成占卜 / 随机结果库。结果仅供民俗文化体验与娱乐，不构成医疗、投资、法律等专业建议。
+
+### 音效与动效
+
+- `res/raw/toss_swoosh.wav`、`toss_clack.wav`、`verdict_chime.wav` 是项目自生成并打包的真实 PCM WAV 资源；`audio/SoundEffects.kt` 用 Android 系统 `SoundPool` 自实现播放，不引入第三方音频库。抛起时播放轻微挥出声，落地帧播放筊杯撞击声，圣杯揭晓时播放短促轻鸣（阴杯 / 阳杯不鸣）。
+- `ui/components/Cups.kt` 重绘了两枚漆木筊杯：朱漆凸背带高光、内沿暗部与描金纹，浅木平面带内凹刻面、木纹与朱砂点；投掷采用多关键帧动画（抛起 → 翻转 → 下落 → 回弹 → 落定），翻转时横向压缩模拟侧影，并随动作强度改变投影与落地涟漪。
 
 ---
 
@@ -79,7 +80,7 @@
 | 测试 | JUnit 4.13.2、AndroidX Test ext:junit 1.3.0 / runner 1.7.0 / core 1.7.0、room-testing 2.8.5 | 62 个 JVM 单测 + 7 个仪器测试 |
 | CI | actions/checkout@v7、actions/setup-java@v6（Temurin 21）、gradle/actions/setup-gradle@v6、GitHub CLI（runner 内置） | 仅推送 tag 触发 |
 
-**不引入第三方 UI 库 / DI 框架**：没有 Hilt / Koin / Ktor / OkHttp / Retrofit / Coil / 第三方图标库。依赖注入由 `di/AppContainer.kt` 手写组装；图标由 `ui/components/Icons.kt` 用 Canvas 路径绘制；新拟态阴影由 Compose `dropShadow` / `innerShadow` 自建；摇动检测、三筊规则、随机投掷、GitHub API 客户端、APK 下载器、更新包校验全部自实现。
+**不引入第三方 UI 库 / DI 框架**：没有 Hilt / Koin / Ktor / OkHttp / Retrofit / Coil / 第三方图标库。依赖注入由 `di/AppContainer.kt` 手写组装；图标由 `ui/components/Icons.kt` 用 Canvas 路径绘制；新拟态阴影由 Compose `dropShadow` / `innerShadow` 自建；摇动检测、掷筊规则、随机投掷、GitHub API 客户端、APK 下载器、更新包校验全部自实现。
 
 ---
 
@@ -92,17 +93,19 @@
 │   ├── proguard-rules.pro
 │   ├── schemas/com.jiaowen.app.data.db.HistoryDatabase/
 │   │   ├── 1.json                       # 导出的 v1 schema
-│   │   └── 2.json                       # 导出的 v2 schema
+│   │   ├── 2.json                       # 导出的 v2 schema
+│   │   └── 3.json                       # 导出的 v3 schema（两筊掩码映射）
 │   └── src/
 │       ├── main/java/com/jiaowen/app/
 │       │   ├── JiaoWenApplication.kt    # 持有 AppContainer
 │       │   ├── MainActivity.kt          # 单 Activity + enableEdgeToEdge
 │       │   ├── di/AppContainer.kt       # 手写依赖容器（无 DI 框架）
 │       │   ├── domain/                  # 纯 Kotlin：CupFace、JiaobeiRules、TossGenerator、ShakeDetector、SemVer、AppTheme
-│       │   ├── data/db/                 # Room Entity / Dao / Database(v2 + MIGRATION_1_2) / HistoryRepository
+│       │   ├── data/db/                 # Room Entity / Dao / Database(v3 + MIGRATION_1_2 + MIGRATION_2_3) / HistoryRepository
 │       │   ├── data/settings/           # DataStore + SettingsRepository（唯一主题设置）
 │       │   ├── data/update/             # GitHubReleaseParser/Client、ApkDownloader、ApkVerifier、ApkInstaller、AppUpdater
 │       │   ├── sensor/                  # ShakeSensorController（陀螺仪 + 加速度计）
+│       │   ├── audio/SoundEffects.kt    # SoundPool 自实现音效播放（无第三方音频库）
 │       │   ├── ui/                      # AppViewModel、JiaoWenApp、theme/、components/、screens/
 │       │   └── util/                    # 时间/字节格式化、系统分享
 │       ├── main/res/                    # 主题 XML、自适应图标、FileProvider 路径、备份/数据提取规则
@@ -130,15 +133,16 @@
 | --- | --- | --- |
 | `id` | INTEGER PK AUTOINCREMENT | 主键 |
 | `question` | TEXT NOT NULL | 问题（保存前 `trim()`） |
-| `faces_mask` | INTEGER NOT NULL | 三枚筊面掩码（bit0/1/2 = 左/中/右，阳=1） |
+| `faces_mask` | INTEGER NOT NULL | 两枚筊面掩码（bit0/1 = 左/右，阳=1），取值 0..3 |
 | `source` | TEXT NOT NULL | `SENSOR` / `MANUAL` |
 | `created_at` | INTEGER NOT NULL | 毫秒时间戳 |
 | `is_favorite` | INTEGER NOT NULL DEFAULT 0 | v2 新增：收藏 |
 
 - 卦象、解读、筊面不重复入库，由 `faces_mask` 通过 `JiaobeiRules` 实时推导，保证规则与历史展示永远一致。
 - `HistoryDatabase.MIGRATION_1_2` 显式执行 `ALTER TABLE history ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0`；`AppContainer` 使用 `.addMigrations(*HistoryDatabase.ALL_MIGRATIONS)`。代码中**不存在** `fallbackToDestructiveMigration` / `fallbackToDestructiveMigrationOnDowngrade`。
-- `1.json` 由 v1 实体真实构建导出，随后升级到 v2 并导出 `2.json`；`MigrationTestHelper` 测试从真实 v1 数据库迁移并逐列断言旧数据保留、`is_favorite` 默认为 0，再验证可更新收藏与插入新行。
-- 新增 v3 的固定流程：修改 Entity/Dao → `version = 3` → 新增 `MIGRATION_2_3` 并加入 `ALL_MIGRATIONS` → 重新构建导出 `3.json` → 在 `HistoryDatabaseMigrationTest` 增加 2→3 迁移用例；禁止以清库代替迁移。
+- `1.json` / `2.json` / `3.json` 均由对应版本实体真实构建导出；`MigrationTestHelper` 测试 1→2（旧数据保留、`is_favorite` 默认为 0）与 2→3（旧三筊掩码 0..7 按卦象不变映射为两筊掩码 0..3），并验证迁移后仍可更新收藏、插入新行。
+- 2→3 是有损但**卦象不变**的映射：旧 `0/1/2/4`（阴杯）→ 新 `0`（阴阴）；旧 `3/5/6`（圣杯）→ 新 `1/2`（一阴一阳）；旧 `7`（阳杯）→ 新 `3`（阳阳）。逐枚筊面细节无法从旧数据恢复，但每条历史的卦象、解读与分享文本保持一致。
+- 新增后续版本的固定流程：修改 Entity/Dao → 递增 `version` → 新增对应 `MIGRATION_x_y` 并加入 `ALL_MIGRATIONS` → 重新构建导出新 schema JSON → 在 `HistoryDatabaseMigrationTest` 增加迁移用例；禁止以清库代替迁移。
 
 ### DataStore（主题）
 
@@ -335,7 +339,7 @@ gh secret set ANDROID_KEY_PASSWORD
 | `android.permission.REQUEST_INSTALL_PACKAGES` | 调起系统安装器安装更新 | 仅响应用户点击「安装更新」，仍需系统授权与确认；无静默安装 |
 | 未申请 | — | 无存储、位置、相机、麦克风、通讯录、电话、通知等权限；`allowBackup=false`，`backup_rules.xml` 与 `data_extraction_rules.xml` 排除全部数据 |
 
-关于页逐项展示上述说明、应用名、版本号、技术栈、支持范围、三筊规则与免责声明。
+关于页逐项展示上述说明、应用名、版本号、技术栈、支持范围、掷筊规则与免责声明。
 
 ---
 
@@ -347,10 +351,10 @@ gh secret set ANDROID_KEY_PASSWORD
 
 | 项目 | 命令 | 结果 |
 | --- | --- | --- |
-| JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **62 / 62 通过**：`JiaobeiRulesTest` 13、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
-| 仪器测试 | `./gradlew :app:connectedDebugAndroidTest` | **7 / 7 通过**：`HistoryDatabaseTest` 5、`HistoryDatabaseMigrationTest` 2（真实 v1 库 → 2 迁移、旧数据逐列断言、收藏更新与新行插入） |
+| JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **63 / 63 通过**：`JiaobeiRulesTest` 14、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
+| 仪器测试 | `./gradlew :app:connectedDebugAndroidTest` | **8 / 8 通过**：`HistoryDatabaseTest` 5、`HistoryDatabaseMigrationTest` 3（真实 v1→2 迁移、v2→3 逐掩码卦象保持映射、收藏更新与新行插入） |
 | Release Lint | `./gradlew :app:lintRelease` | **通过，0 error / 0 warning**（`warningsAsErrors = true`，`abortOnError = true`） |
-| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（2,630,500 字节，约 2.51 MB），`apksigner verify` 通过（v2 签名） |
+| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（2,770,580 字节，约 2.64 MB），`apksigner verify` 通过（v2 签名） |
 | 工作流静态检查 | `actionlint 1.7.12 .github/workflows/release.yml`；`bash -n` 检查全部 `run` 块；Ruby YAML 解析；在临时 git 仓库用假 `gh` 模拟 Publish 步骤（首次发布与重跑幂等两条路径） | 全部通过；生成的 `release-notes.md` 字段与 `gh release create/upload/edit` 参数符合预期 |
 
 测试亮点（对应「二进制 / 格式类解析用真实文件验证」）：
@@ -364,9 +368,10 @@ gh secret set ANDROID_KEY_PASSWORD
 
 - Release APK 安装启动正常；在 Release 包上实际完成手动投掷（阳 · 阳 · 阳 → 阳杯 / 笑杯）、写入卦历、查看详情、二次确认删除并回到空卦历，验证 R8 压缩后 UI、规则、Room 与删除链路均正常；关于页显示 `版本 1.0.0 · Build 10000`。
 - 输入框：使用系统键盘输入（`adb shell input text`）验证 state-based `BasicTextField` 同步、字数计数、清空按钮与示例问题。
-- 手动投掷：按钮触发 → 动画 → 揭晓 → 自动记入卦历（来源「手动投掷」）。
-- 摇动投掷：模拟器控制台注入真实陀螺仪 + 加速度计脉冲（`adb emu sensor set gyroscope 5:0:0` 与 `acceleration 0:0:18`，随后复位），成功触发投掷并记录来源「摇动投掷」。
+- 手动投掷：按钮触发 → 一对筊杯抛起、翻转、回弹落定 → 揭晓 → 自动记入卦历（来源「手动投掷」）；截图复核了朱漆凸背与浅木平面两枚杯的造型、落地阴影与结果卡。
+- 摇动投掷：模拟器控制台注入真实陀螺仪 + 加速度计脉冲（`adb emu sensor set gyroscope 5:0:0` 与 `acceleration 0:0:18`，随后复位），成功触发一对筊杯投掷并记录来源「摇动投掷」。
 - 分享：系统分享面板（ChooserActivity）打开并显示卦象文本预览。
+- 音效：三个 WAV 资源随 APK 打包；SoundPool 加载、抛起 / 落地 / 圣杯轻鸣的调用链在投掷流程中未报错。验证用模拟器以 `-no-audio` 启动，未做实际听音评估。
 - 卦历：空状态、列表、筛选条展示、详情弹窗、单条删除二次确认及删除后回到空状态均已实际点击验证；收藏星标、筛选切换、清空全部确认弹窗仅做代码检查，未逐项点击。
 - 主题：四套主题切换即时生效；切到青岚后强杀重启仍为青岚；墨夜下卦历、关于页对比度正常。
 - 应用更新错误态：Release 包在模拟器上访问真实 `https://api.github.com/repos/hatim/jiao-wen/releases/latest` 时因共享出口 IP 限流返回 403，界面正确显示「GitHub API 访问频率受限，请稍后再试」与「重新检查」按钮。

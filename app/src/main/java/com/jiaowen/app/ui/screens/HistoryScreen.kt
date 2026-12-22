@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jiaowen.app.data.db.HistoryRecord
-import com.jiaowen.app.domain.CupFace
 import com.jiaowen.app.domain.JiaobeiRules
 import com.jiaowen.app.domain.Verdict
 import com.jiaowen.app.ui.components.FaceBadge
@@ -58,7 +57,7 @@ import com.jiaowen.app.ui.components.OrnamentDivider
 import com.jiaowen.app.ui.components.SectionTag
 import com.jiaowen.app.ui.components.SoftIconButton
 import com.jiaowen.app.ui.components.VerdictSeal
-import com.jiaowen.app.ui.components.drawJiaobeiCup
+import com.jiaowen.app.ui.components.drawEmptyAltarCups
 import com.jiaowen.app.ui.components.neuInset
 import com.jiaowen.app.ui.theme.JwPalette
 import com.jiaowen.app.ui.theme.JwType
@@ -379,7 +378,7 @@ private fun HistoryDetailDialog(
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                text = "三筊",
+                text = "筊面",
                 style = JwType.label.copy(color = palette.inkFaint),
             )
             Spacer(Modifier.width(8.dp))
@@ -484,21 +483,8 @@ private fun EmptyHistory(
                     center = center,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()),
                 )
-                val cup = disc * 0.62f
-                val faces = listOf(CupFace.YIN, CupFace.YIN, CupFace.YIN)
-                val offsets = listOf(-cup * 0.86f, 0f, cup * 0.86f)
-                val rotations = listOf(-9f, 0f, 9f)
-                for (index in 0..2) {
-                    drawJiaobeiCup(
-                        center = Offset(center.x + offsets[index], center.y + 3.dp.toPx()),
-                        cupSize = cup,
-                        face = faces[index],
-                        rotationDegrees = rotations[index],
-                        palette = palette,
-                        alpha = 0.55f,
-                        drawShadow = false,
-                    )
-                }
+                val cup = disc * 0.72f
+                drawEmptyAltarCups(center = center, cupSize = cup, palette = palette)
             }
         }
         Spacer(Modifier.height(20.dp))

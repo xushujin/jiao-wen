@@ -159,17 +159,17 @@ fun AboutScreen(
                 )
             }
 
-            SectionCard(title = "三筊规则与免责声明") {
-                RuleSummaryLine("圣杯 · 一阴二阳（3/8）", "阴阳相济，所问可行。")
+            SectionCard(title = "掷筊规则与免责声明") {
+                RuleSummaryLine("圣杯 · 一阴一阳（1/2）", "阴阳相济，所问可行。")
                 Spacer(Modifier.height(7.dp))
-                RuleSummaryLine("阳杯（笑杯）· 三阳（1/8）", "笑而不答，宜把问题问得更具体。")
+                RuleSummaryLine("阳杯（笑杯）· 两阳（1/4）", "笑而不答，宜把问题问得更具体。")
                 Spacer(Modifier.height(7.dp))
-                RuleSummaryLine("阴杯 · 二阴一阳或三阴（4/8）", "暂未获允，宜缓不宜急。")
+                RuleSummaryLine("阴杯（怒杯）· 两阴（1/4）", "暂未获允，宜缓不宜急。")
                 Spacer(Modifier.height(12.dp))
                 OrnamentDivider()
                 Spacer(Modifier.height(10.dp))
                 BasicText(
-                    text = "本应用采用简化的三筊民俗规则，并非某一庙宇的权威科仪。卦象由本机随机数与摇动触发产生，仅供民俗文化体验与娱乐，不构成医疗、投资、法律等任何专业建议。请理性看待，切勿沉迷。",
+                    text = "本应用采用传统掷筊规则：一对两枚筊杯，一阴一阳为圣杯，两阳为笑杯，两阴为阴杯；慎重场合常连续掷三次圣杯。卦象由本机随机数与摇动触发产生，仅供民俗文化体验与娱乐，不构成医疗、投资、法律等任何专业建议。请理性看待，切勿沉迷。",
                     style = JwType.small.copy(color = palette.inkSoft, lineHeight = 20.sp),
                 )
             }
@@ -220,12 +220,12 @@ private fun HeroCard() {
             )
             Spacer(Modifier.height(3.dp))
             BasicText(
-                text = "JIAOWEN · 三筊问事",
+                text = "JIAOWEN · 掷筊问事",
                 style = JwType.label.copy(color = palette.inkFaint, letterSpacing = 2.sp),
             )
             Spacer(Modifier.height(10.dp))
             BasicText(
-                text = "以三枚筊杯，问一件心事。",
+                text = "以一对筊杯，问一件心事。",
                 style = JwType.poem.copy(color = palette.inkSoft, textAlign = TextAlign.Center),
             )
             Spacer(Modifier.height(14.dp))

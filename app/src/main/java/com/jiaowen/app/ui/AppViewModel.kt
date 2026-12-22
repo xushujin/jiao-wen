@@ -16,6 +16,7 @@ import com.jiaowen.app.data.update.ApkVerification
 import com.jiaowen.app.data.update.UpdateCheckResult
 import com.jiaowen.app.di.AppContainer
 import com.jiaowen.app.domain.AppTheme
+import com.jiaowen.app.domain.Verdict
 import com.jiaowen.app.domain.TossGenerator
 import com.jiaowen.app.domain.TossSource
 import com.jiaowen.app.domain.TossTiming
@@ -51,6 +52,7 @@ class AppViewModel(
     private val historyRepository = container.historyRepository
     private val settingsRepository = container.settingsRepository
     private val appUpdater = container.appUpdater
+    private val soundEffects = container.soundEffects
 
     val theme: StateFlow<AppTheme> = settingsRepository.theme.stateIn(
         scope = viewModelScope,
@@ -88,6 +90,7 @@ class AppViewModel(
 
     private var roundCounter = 0L
     private var downloadJob: Job? = null
+    private val chimePlayedRounds = mutableSetOf<Long>()
 
     fun selectTab(tab: AppTab) {
         _tab.value = tab
@@ -114,7 +117,7 @@ class AppViewModel(
     }
 
     /**
-     * 投掷三枚筊杯；问题为空或正在投掷时返回 false。
+     * 投掷一对筊杯；问题为空或正在投掷时返回 false。
      * 结果在 [TossTiming.REVEAL_DELAY_MS] 后写入卦历并揭晓，旋转屏幕不会丢失本次投掷。
      */
     fun toss(source: TossSource): Boolean {
@@ -132,6 +135,7 @@ class AppViewModel(
             createdAt = clock(),
         )
         _ask.value = state.copy(phase = AskPhase.THROWING, round = round)
+        soundEffects.playThrow()
 
         viewModelScope.launch {
             delay(TossTiming.REVEAL_DELAY_MS)
@@ -162,6 +166,16 @@ class AppViewModel(
             phase = AskPhase.IDLE,
             round = null,
         )
+    }
+
+    /** 由筊盘动画在落地帧回调，播放筊杯撞击声。 */
+    fun playClackSound() = soundEffects.playClack()
+
+    /** 圣杯揭晓时播放轻鸣；同一轮只播放一次，避免旋转屏幕后重复。 */
+    fun playVerdictSound(verdict: Verdict, roundId: Long) {
+        if (chimePlayedRounds.add(roundId)) {
+            soundEffects.playVerdict(verdict)
+        }
     }
 
     fun startSensors() = sensorController.start()

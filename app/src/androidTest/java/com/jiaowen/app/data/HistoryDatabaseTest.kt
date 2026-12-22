@@ -44,14 +44,14 @@ class HistoryDatabaseTest {
     fun add_trimsQuestionAndDerivesFacesAndVerdict() = runBlocking {
         val record = repository.add(
             question = "  此事可成否？ ",
-            facesMask = 3, // 阳阳阴 → 一阴二阳 → 圣杯
+            facesMask = 1, // 阳阴 → 一阴一阳 → 圣杯
             source = TossSource.SENSOR,
             createdAt = 1_700_000_000_000L,
         )
 
         assertTrue(record.id > 0L)
         assertEquals("此事可成否？", record.question)
-        assertEquals(listOf(CupFace.YANG, CupFace.YANG, CupFace.YIN), record.faces)
+        assertEquals(listOf(CupFace.YANG, CupFace.YIN), record.faces)
         assertEquals(Verdict.SHENG, record.verdict)
         assertEquals("圣杯", record.reading.verdict.title)
         assertEquals(TossSource.SENSOR, record.source)
@@ -65,7 +65,7 @@ class HistoryDatabaseTest {
     @Test
     fun favorites_sortFirstAndCanBeToggledBack() = runBlocking {
         val older = repository.add("较早的一卦", 0, TossSource.MANUAL, 1_000L)
-        val newer = repository.add("较新的一卦", 7, TossSource.SENSOR, 2_000L)
+        val newer = repository.add("较新的一卦", 3, TossSource.SENSOR, 2_000L)
 
         assertEquals(listOf(newer.id, older.id), repository.observeAll().first().map { it.id })
 
@@ -81,8 +81,8 @@ class HistoryDatabaseTest {
 
     @Test
     fun deleteById_andClear_removeRecords() = runBlocking {
-        val first = repository.add("第一卦", 5, TossSource.MANUAL, 1_000L)
-        val second = repository.add("第二卦", 6, TossSource.SENSOR, 2_000L)
+        val first = repository.add("第一卦", 1, TossSource.MANUAL, 1_000L)
+        val second = repository.add("第二卦", 2, TossSource.SENSOR, 2_000L)
 
         repository.delete(first.id)
         assertEquals(listOf(second.id), repository.observeAll().first().map { it.id })
@@ -97,7 +97,7 @@ class HistoryDatabaseTest {
         val id = database.historyDao().insert(
             HistoryEntity(
                 question = "来源损坏的记录",
-                facesMask = 1,
+                facesMask = 0,
                 source = "LEGACY_UNKNOWN",
                 createdAt = 3_000L,
             ),

@@ -109,6 +109,8 @@ fun AskScreen(
     onToss: (TossSource) -> Unit,
     onResetRound: (Boolean) -> Unit,
     onThemeClick: () -> Unit,
+    onClack: () -> Unit,
+    onVerdict: (Verdict, Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalJwPalette.current
@@ -134,7 +136,7 @@ fun AskScreen(
     ) {
         JwHeader(
             title = "筊问",
-            subtitle = "心有所问 · 三筊定音",
+            subtitle = "心有所问 · 一筊定音",
             onThemeClick = onThemeClick,
         )
 
@@ -152,6 +154,7 @@ fun AskScreen(
             round = ask.round,
             palette = palette,
             motionLevel = motionLevel,
+            onClack = onClack,
             modifier = Modifier.padding(horizontal = 10.dp),
         )
 
@@ -172,6 +175,9 @@ fun AskScreen(
             val round = ask.round
             if (round != null) {
                 val reading = remember(round.mask) { JiaobeiRules.readingForMask(round.mask) }
+                LaunchedEffect(round.roundId, reading.verdict) {
+                    onVerdict(reading.verdict, round.roundId)
+                }
                 ResultCard(
                     reading = reading,
                     round = round,
@@ -198,8 +204,8 @@ fun AskScreen(
         NeuButton(
             text = when (ask.phase) {
                 AskPhase.THROWING -> "筊杯落定中…"
-                AskPhase.REVEALED -> "再掷三筊"
-                AskPhase.IDLE -> "投掷三筊"
+                AskPhase.REVEALED -> "再掷一筊"
+                AskPhase.IDLE -> "投掷筊杯"
             },
             onClick = {
                 focusManager.clearFocus()
@@ -210,14 +216,14 @@ fun AskScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
-            contentDescription = "手动投掷三筊",
+            contentDescription = "手动投掷筊杯",
         )
 
         Spacer(Modifier.height(10.dp))
 
         BasicText(
             text = when {
-                ask.phase == AskPhase.THROWING -> "静候片刻，三筊即将落定"
+                ask.phase == AskPhase.THROWING -> "静候片刻，筊杯即将落定"
                 ask.question.isBlank() -> "先写下所问之事，再摇动手机或点按投掷"
                 sensorAvailability is SensorAvailability.Available && ask.phase == AskPhase.REVEALED ->
                     "再摇一次可重新投掷，或点按上方按钮"
@@ -240,7 +246,7 @@ fun AskScreen(
             horizontalArrangement = Arrangement.Center,
         ) {
             JwChip(
-                text = "三筊怎么解？",
+                text = "掷筊怎么解？",
                 selected = false,
                 onClick = { showRuleDialog = true },
             )
@@ -384,9 +390,9 @@ private fun ModePill(
         AskPhase.IDLE -> if (sensorAvailability is SensorAvailability.Available) palette.accent else palette.inkFaint
     }
     val text = when {
-        ask.phase == AskPhase.THROWING -> "三筊腾空 · 静候落定"
+        ask.phase == AskPhase.THROWING -> "筊杯腾空 · 静候落定"
         ask.phase == AskPhase.REVEALED && round != null ->
-            "三筊已定 · ${JiaobeiRules.formatFaces(JiaobeiRules.facesFromMask(round.mask))}"
+            "筊杯已定 · ${JiaobeiRules.formatFaces(JiaobeiRules.facesFromMask(round.mask))}"
 
         sensorAvailability is SensorAvailability.Available -> "轻摇手机投掷 · 陀螺仪与加速度计已就绪"
         else -> "手动模式 · ${unavailableReason(sensorAvailability)}"
@@ -455,7 +461,7 @@ private fun ResultCard(
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                text = "三筊",
+                text = "筊面",
                 style = JwType.label.copy(color = palette.inkFaint),
             )
             Spacer(Modifier.width(8.dp))
@@ -541,25 +547,25 @@ private fun RuleDialog(onDismiss: () -> Unit) {
     val palette = LocalJwPalette.current
     JwDialog(onDismissRequest = onDismiss) {
         BasicText(
-            text = "三筊小识",
+            text = "掷筊小识",
             style = JwType.sectionTitle.copy(color = palette.ink, fontSize = 21.sp),
         )
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "三枚筊杯，每枚落地后非阴即阳：凸面朝上为阴，平面朝上为阳。八种组合等概率出现。",
+            text = "一对两枚筊杯，每枚落地后非阴即阳：凸面朝上为阴，平面朝上为阳。四种组合等概率出现。",
             style = JwType.body.copy(color = palette.inkSoft),
         )
         Spacer(Modifier.height(12.dp))
-        RuleLine("圣杯", "一阴二阳 · 3/8", "阴阳相济，所问可行。", palette.verdictSheng)
+        RuleLine("圣杯", "一阴一阳 · 1/2", "阴阳相济，所问可行。", palette.verdictSheng)
         Spacer(Modifier.height(8.dp))
-        RuleLine("阳杯（笑杯）", "三阳 · 1/8", "笑而不答，宜把问题问得更具体。", palette.verdictYang)
+        RuleLine("阳杯（笑杯）", "两阳 · 1/4", "笑而不答，宜把问题问得更具体。", palette.verdictYang)
         Spacer(Modifier.height(8.dp))
-        RuleLine("阴杯", "二阴一阳或三阴 · 4/8", "暂未获允，宜缓不宜急。", palette.verdictYin)
+        RuleLine("阴杯（怒杯）", "两阴 · 1/4", "暂未获允，宜缓不宜急。", palette.verdictYin)
         Spacer(Modifier.height(12.dp))
         OrnamentDivider()
         Spacer(Modifier.height(10.dp))
         BasicText(
-            text = "这是本应用采用的简化三筊民俗规则，并非某一庙宇的权威科仪。结果由本机随机数生成，仅供民俗文化体验与娱乐。",
+            text = "这是传统掷筊的简化民俗规则：一对两枚，一阴一阳为圣杯。慎重场合常连续掷三次圣杯，这里的“三”是次数，不是筊杯数量。结果由本机随机数生成，仅供民俗文化体验与娱乐。",
             style = JwType.small.copy(color = palette.inkFaint),
         )
         Spacer(Modifier.height(16.dp))

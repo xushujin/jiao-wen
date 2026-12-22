@@ -9,8 +9,8 @@ data class TossResult(
 )
 
 /**
- * 三枚筊杯的随机投掷器。每一枚独立地以相等概率落为阴面或阳面，
- * 因此 8 种筊面组合等概率出现，圣杯/阳杯/阴杯的理论概率为 3/8、1/8、4/8。
+ * 一对两枚筊杯的随机投掷器。每一枚独立地以相等概率落为阴面或阳面，
+ * 因此 4 种筊面组合等概率出现，圣杯/阳杯/阴杯的理论概率为 1/2、1/4、1/4。
  */
 class TossGenerator(private val random: Random = Random.Default) {
     fun toss(): TossResult {

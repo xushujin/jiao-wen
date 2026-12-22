@@ -3,6 +3,7 @@ package com.jiaowen.app.di
 import android.content.Context
 import androidx.room.Room
 import com.jiaowen.app.BuildConfig
+import com.jiaowen.app.audio.SoundEffects
 import com.jiaowen.app.data.db.HistoryDatabase
 import com.jiaowen.app.data.db.HistoryRepository
 import com.jiaowen.app.data.settings.SettingsRepository
@@ -28,6 +29,8 @@ class AppContainer(context: Context) {
     val historyRepository: HistoryRepository = HistoryRepository(database.historyDao())
 
     val settingsRepository: SettingsRepository = SettingsRepository(appContext.jiaoWenSettingsDataStore)
+
+    val soundEffects: SoundEffects = SoundEffects(appContext)
 
     val appUpdater: AppUpdater = AppUpdater(
         context = appContext,
