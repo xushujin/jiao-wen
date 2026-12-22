@@ -1,0 +1,42 @@
+{
+  "url": "https://api.github.com/repos/hatim/jiao-wen/releases/123456",
+  "html_url": "https://github.com/hatim/jiao-wen/releases/tag/v1.2.0",
+  "id": 123456,
+  "tag_name": "v1.2.0",
+  "target_commitish": "main",
+  "name": "JiaoWen 1.2.0 · 清和",
+  "draft": false,
+  "prerelease": false,
+  "created_at": "2026-12-20T08:00:00Z",
+  "published_at": "2026-12-20T08:05:00Z",
+  "body": "## 本次更新\r\n- 新增：应用内检查更新与下载进度\r\n- 优化：卦历收藏与筛选\r\n- 修复：横屏下筊盘刻度错位",
+  "assets": [
+    {
+      "url": "https://api.github.com/repos/hatim/jiao-wen/releases/assets/1",
+      "id": 1,
+      "name": "JiaoWen-1.2.0.apk.sha256",
+      "content_type": "application/octet-stream",
+      "size": 88,
+      "digest": null,
+      "browser_download_url": "https://github.com/hatim/jiao-wen/releases/download/v1.2.0/JiaoWen-1.2.0.apk.sha256"
+    },
+    {
+      "url": "https://api.github.com/repos/hatim/jiao-wen/releases/assets/2",
+      "id": 2,
+      "name": "JiaoWen-1.2.0.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "size": 7340032,
+      "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "browser_download_url": "https://github.com/hatim/jiao-wen/releases/download/v1.2.0/JiaoWen-1.2.0.apk"
+    },
+    {
+      "url": "https://api.github.com/repos/hatim/jiao-wen/releases/assets/3",
+      "id": 3,
+      "name": "other-tool.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "size": 1024,
+      "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "browser_download_url": "https://github.com/hatim/jiao-wen/releases/download/v1.2.0/other-tool.apk"
+    }
+  ]
+}
