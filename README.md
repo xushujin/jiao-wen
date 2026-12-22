@@ -58,7 +58,8 @@
 ### 音效与动效
 
 - `res/raw/toss_swoosh.wav`、`toss_clack.wav`、`verdict_chime.wav`（内容为木杯轻叩）是项目自生成并打包的真实 PCM WAV 资源；`audio/SoundEffects.kt` 用 Android 系统 `SoundPool` 自实现播放，不引入第三方音频库。抛起时播放轻微挥出声，落地帧播放筊杯撞击声，圣杯揭晓时播放短促木杯轻叩（阴杯 / 阳杯不鸣）。
-- `app/src/main/res/drawable-nodpi/jiaobei_yin.png` 与 `jiaobei_yang.png` 是通过生图接口（`gpt-image-2.5-flare`）生成的写实筊杯照片：朱漆凸背（带木纹、高光与描金边）与浅木平面（带内凹刻面与木纹）；生成后以连通域抠图去除纯灰背景与阴影，转为带 alpha 通道的透明 PNG。**API 密钥只用于生成时的一次性请求，不写入仓库。**
+- `app/src/main/res/drawable-nodpi/jiaobei_yin.png` 是通过生图接口（`gpt-image-2.5-flare`）生成的写实朱漆凸背照片（木纹、高光与描金边），生成后用连通域抠图去除纯灰背景并转为透明 PNG。
+- `jiaobei_yang.png` 的平面杯**沿用凸面杯的同一轮廓**，用生图接口产出的浅木纹填充并加内沿暗部合成，确保两枚杯真正是一对、外形一致，而不是两只不同形状的碗。**API 密钥只用于生成时的一次性请求，不写入仓库。**
 - `ui/components/Cups.kt` 使用 `ImageBitmap.imageResource` 加载这两张真实照片，按设计框等比缩放绘制；投掷采用多关键帧动作轨迹：双手握杯 → 向后引 → 向前甩 → 脱手翻滚 → 落地轻弹 → 轻晃停稳，翻转时横向压缩模拟侧影，并随高度改变投影，配合运动拖尾与落地涟漪。
 
 ---
@@ -357,7 +358,7 @@ gh secret set ANDROID_KEY_PASSWORD
 | JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **63 / 63 通过**：`JiaobeiRulesTest` 14、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
 | 仪器测试 | `./gradlew :app:connectedDebugAndroidTest` | **8 / 8 通过**：`HistoryDatabaseTest` 5、`HistoryDatabaseMigrationTest` 3（真实 v1→2 迁移、v2→3 逐掩码卦象保持映射、收藏更新与新行插入） |
 | Release Lint | `./gradlew :app:lintRelease` | **通过，0 error / 0 warning**（`warningsAsErrors = true`，`abortOnError = true`） |
-| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（3,590,780 字节，约 3.42 MB，含写实杯身 PNG），`apksigner verify` 通过（v2 签名） |
+| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（3,376,532 字节，约 3.22 MB，含写实杯身 PNG），`apksigner verify` 通过（v2 签名） |
 | 工作流静态检查 | `actionlint 1.7.12 .github/workflows/release.yml`；`bash -n` 检查全部 `run` 块；Ruby YAML 解析；在临时 git 仓库用假 `gh` 模拟 Publish 步骤（首次发布与重跑幂等两条路径） | 全部通过；生成的 `release-notes.md` 字段与 `gh release create/upload/edit` 参数符合预期 |
 
 测试亮点（对应「二进制 / 格式类解析用真实文件验证」）：
