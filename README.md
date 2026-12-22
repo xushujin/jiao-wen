@@ -57,8 +57,9 @@
 
 ### 音效与动效
 
-- `res/raw/toss_swoosh.wav`、`toss_clack.wav`、`verdict_chime.wav` 是项目自生成并打包的真实 PCM WAV 资源；`audio/SoundEffects.kt` 用 Android 系统 `SoundPool` 自实现播放，不引入第三方音频库。抛起时播放轻微挥出声，落地帧播放筊杯撞击声，圣杯揭晓时播放短促轻鸣（阴杯 / 阳杯不鸣）。
-- `ui/components/Cups.kt` 重绘了两枚漆木筊杯：朱漆凸背带高光、内沿暗部与描金纹，浅木平面带内凹刻面、木纹与朱砂点；投掷采用多关键帧动画（抛起 → 翻转 → 下落 → 回弹 → 落定），翻转时横向压缩模拟侧影，并随动作强度改变投影与落地涟漪。
+- `res/raw/toss_swoosh.wav`、`toss_clack.wav`、`verdict_chime.wav`（内容为木杯轻叩）是项目自生成并打包的真实 PCM WAV 资源；`audio/SoundEffects.kt` 用 Android 系统 `SoundPool` 自实现播放，不引入第三方音频库。抛起时播放轻微挥出声，落地帧播放筊杯撞击声，圣杯揭晓时播放短促木杯轻叩（阴杯 / 阳杯不鸣）。
+- `app/src/main/res/drawable-nodpi/jiaobei_yin.png` 与 `jiaobei_yang.png` 是通过生图接口（`gpt-image-2.5-flare`）生成的写实筊杯照片：朱漆凸背（带木纹、高光与描金边）与浅木平面（带内凹刻面与木纹）；生成后以连通域抠图去除纯灰背景与阴影，转为带 alpha 通道的透明 PNG。**API 密钥只用于生成时的一次性请求，不写入仓库。**
+- `ui/components/Cups.kt` 使用 `ImageBitmap.imageResource` 加载这两张真实照片，按设计框等比缩放绘制；投掷采用多关键帧动作轨迹：双手握杯 → 向后引 → 向前甩 → 脱手翻滚 → 落地轻弹 → 轻晃停稳，翻转时横向压缩模拟侧影，并随高度改变投影，配合运动拖尾与落地涟漪。
 
 ---
 
@@ -110,10 +111,10 @@
 │       │   ├── audio/SoundEffects.kt    # SoundPool 自实现音效播放（无第三方音频库）
 │       │   ├── ui/                      # AppViewModel、JiaoWenApp、theme/、components/、screens/
 │       │   └── util/                    # 时间/字节格式化、系统分享
-│       ├── main/res/                    # 主题 XML、自适应图标、FileProvider 路径、备份/数据提取规则
+│       ├── main/res/                    # 主题 XML、自适应图标、生图筊杯 PNG、FileProvider 路径、备份规则
 │       ├── debug/                       # 仅 debug 允许访问 10.0.2.2/localhost 明文 HTTP（本地更新联调）
-│       ├── test/                        # 62 个 JVM 单测 + fixtures（真实 GitHub API JSON、真实 PNG、JiaoWen Release fixture）
-│       └── androidTest/                 # Room 读写测试 + 1→2 迁移测试
+│       ├── test/                        # 63 个 JVM 单测 + fixtures（真实 GitHub API JSON、真实 PNG、JiaoWen Release fixture）
+│       └── androidTest/                 # Room 读写测试 + 1→2、2→3 迁移测试
 ├── gradle/libs.versions.toml
 ├── gradle.properties                    # updateRepo 等本地配置
 ├── keystore.properties.example          # 本地签名配置示例（真实文件不入库）
@@ -356,7 +357,7 @@ gh secret set ANDROID_KEY_PASSWORD
 | JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **63 / 63 通过**：`JiaobeiRulesTest` 14、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
 | 仪器测试 | `./gradlew :app:connectedDebugAndroidTest` | **8 / 8 通过**：`HistoryDatabaseTest` 5、`HistoryDatabaseMigrationTest` 3（真实 v1→2 迁移、v2→3 逐掩码卦象保持映射、收藏更新与新行插入） |
 | Release Lint | `./gradlew :app:lintRelease` | **通过，0 error / 0 warning**（`warningsAsErrors = true`，`abortOnError = true`） |
-| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（2,770,580 字节，约 2.64 MB），`apksigner verify` 通过（v2 签名） |
+| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（3,590,780 字节，约 3.42 MB，含写实杯身 PNG），`apksigner verify` 通过（v2 签名） |
 | 工作流静态检查 | `actionlint 1.7.12 .github/workflows/release.yml`；`bash -n` 检查全部 `run` 块；Ruby YAML 解析；在临时 git 仓库用假 `gh` 模拟 Publish 步骤（首次发布与重跑幂等两条路径） | 全部通过；生成的 `release-notes.md` 字段与 `gh release create/upload/edit` 参数符合预期 |
 
 测试亮点（对应「二进制 / 格式类解析用真实文件验证」）：

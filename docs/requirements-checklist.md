@@ -32,5 +32,5 @@
 | 23 | 二进制 / 格式解析用真实文件验证 | `app/src/test/resources/fixtures/`、`ApkDownloaderTest`、`GitHubReleaseParserTest`、模拟器更新流程 | 真实 GitHub API JSON（termux v0.118.3）解析；真实 PNG 下载后用 `ImageIO` 解码；真实 37 MB APK 下载、SHA-256 校验、签名校验并由系统安装 | 已验证 |
 | 24 | 使用跨平台框架实现 | — | 需求与「原生 Android」冲突，按原生实现并在 README 第 1 节说明 | 假设 / 取舍（未实现跨平台） |
 | 25 | 不确定处明确标注，不把未验证说成通过 | `README.md` 11.3 节、本表状态列 | 列出物理手机传感器、无传感器降级、真实仓库在线更新成功路径、音效听感等未验证项 | 已验证（文档透明） |
-| 26 | 投掷与落定音效 | `res/raw/*.wav`、`audio/SoundEffects.kt`、`AppViewModel.toss`、`TossStage` 落地回调 | 3 个真实 PCM WAV 资源（16-bit / 44.1kHz mono）打包；SoundPool 控制器接入抛起 / 落地 / 圣杯三种时机；已验证编译与投掷调用链 | 已验证（代码与资源打包）；模拟器 -no-audio 未实际听音 |
-| 27 | 筊杯美术与动态效果 | `ui/components/Cups.kt` | 两枚实心漆木筊杯（高光 / 木纹 / 描金 / 软阴影）；多关键帧抛起→翻转→回弹→落定动画、运动拖尾与落地涟漪 | 已实现并经模拟器截图与投掷流程复核 |
+| 26 | 投掷与落定音效 | `res/raw/*.wav`、`audio/SoundEffects.kt`、`AppViewModel.toss`、`TossStage` 落地回调 | 3 个真实 PCM WAV（16-bit / 44.1kHz mono）：两段衣物/风声、两杯先后落地 + 多次弹跳木纹共振、圣杯木杯轻叩；SoundPool 接入抛起 / 落地 / 揭晓时机 | 已验证（代码与资源打包、投掷调用链）；模拟器 -no-audio 未实际听音 |
+| 27 | 筊杯美术与动态效果 | `drawable-nodpi/jiaobei_*.png`、`ui/components/Cups.kt` | 生图接口生成的写实朱漆凸背 / 浅木平面照片，抠图后作为透明 PNG 资源；多关键帧拟人动作（握杯→后引→前甩→脱手翻滚→落地轻弹→停稳）、运动拖尾与落地涟漪 | 已实现并经模拟器截图与投掷流程复核 |

@@ -8,7 +8,7 @@ import com.jiaowen.app.domain.Verdict
 
 /**
  * 自实现的轻量音效播放器：使用 Android 系统 SoundPool 播放项目自带的真实 WAV 资源，
- * 不引入第三方音频库。音效分别对应抛起、筊杯落地与圣杯轻鸣。
+ * 不引入第三方音频库。音效分别对应抛起、筊杯落地与圣杯轻叩。
  */
 class SoundEffects(context: Context) {
     private val soundPool: SoundPool = SoundPool.Builder()

@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jiaowen.app.R
 import com.jiaowen.app.data.db.HistoryRecord
 import com.jiaowen.app.domain.JiaobeiRules
 import com.jiaowen.app.domain.Verdict
@@ -461,6 +464,8 @@ private fun EmptyHistory(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalJwPalette.current
+    val yinBitmap = ImageBitmap.imageResource(id = R.drawable.jiaobei_yin)
+    val yangBitmap = ImageBitmap.imageResource(id = R.drawable.jiaobei_yang)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -484,7 +489,12 @@ private fun EmptyHistory(
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()),
                 )
                 val cup = disc * 0.72f
-                drawEmptyAltarCups(center = center, cupSize = cup, palette = palette)
+                drawEmptyAltarCups(
+                    center = center,
+                    cupSize = cup,
+                    yinBitmap = yinBitmap,
+                    yangBitmap = yangBitmap,
+                )
             }
         }
         Spacer(Modifier.height(20.dp))
