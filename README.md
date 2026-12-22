@@ -19,6 +19,8 @@
 
 > 逐项需求对照与验证状态见 [`docs/requirements-checklist.md`](docs/requirements-checklist.md)。
 
+> **当前发版状态（2026-12-22）**：仓库 `xushujin/jiao-wen` 已推送 tag `v1.0.0`，GitHub Actions run `50955640498` 成功，Release 已发布 `JiaoWen-1.0.0.apk` + `.sha256`。但该 tag 指向修正前的三筊版本；**本地 `main` 已改为传统两枚筊杯并加入音效 / 新动效（commit `118f38f`），尚未推送**。请推送该提交并打 `v1.0.1` 以发布修正版（versionCode 10001，可被应用内更新识别）。
+
 ---
 
 ## 1. 功能
@@ -378,8 +380,8 @@ gh secret set ANDROID_KEY_PASSWORD
 
 ### 11.3 尚未在真实环境验证的部分（如实标注）
 
-- **GitHub Actions 真实运行与 Release 发布未验证**：当前工作区没有远程仓库与签名 secrets，未推送 tag；工作流已通过 `actionlint`、YAML 解析与 shell 语法检查，但「在 GitHub 托管 runner 上执行并成功发布 Release」需你配置好 secrets 后首次推送 tag 验证。
-- **真实生产 keystore 未验证**：签名验证使用本地临时生成的测试 keystore（`/tmp/jiaowen-release.jks`，别名 `jiaowen`）；请使用你自己的正式 keystore。
+- **GitHub Actions 真实运行已验证**：tag `v1.0.0` 触发 run `50955640498` 成功并发布 Release（APK + `.sha256`）；该 Release 对应修正前的三筊版本，修正版需推送 `v1.0.1`。
+- **生产 keystore**：GitHub Actions 已使用你配置的四个签名 Secret 成功发布 v1.0.0；本地复验仍使用临时测试 keystore（`/tmp/jiaowen-release.jks`，别名 `jiaowen`），勿用于正式发布。
 - **真实物理手机的摇动检测未验证**：传感器路径通过算法单测（合成时序）与模拟器虚拟传感器注入验证；不同手机传感器噪声与实际甩动力度可能需要微调 `ShakeConfig` 阈值。
 - **无传感器设备的降级界面未在真实无传感器设备上验证**：手动按钮路径已实测，`SensorAvailability.Unavailable` 分支由代码审查与类型约束保证；模拟器具备传感器，无法自然进入该分支。
 - **真实仓库的更新成功路径未在线验证**：`hatim/jiao-wen` 尚未发布真实 Release，且直连 GitHub API 受共享 IP 限流；成功路径由真实 API 响应 fixture + 本地模拟服务 + 真实 APK 安装全流程验证。

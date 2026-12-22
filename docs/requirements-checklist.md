@@ -21,8 +21,8 @@
 | 12 | schema 变更显式迁移，禁止 destructive migration | `HistoryDatabase.MIGRATION_1_2`、`ALL_MIGRATIONS`、`AppContainer` 的 `addMigrations`、导出的 `1.json` / `2.json` | `HistoryDatabaseMigrationTest` 2 项通过；`grep fallbackToDestructive` 无结果 | 已验证 |
 | 13 | 关于页：应用名 + 版本号 + 技术栈 + 支持范围 + 权限说明 | `ui/screens/AboutScreen.kt`、`BuildConfig.TECH_STACK` / `SUPPORT_RANGE`（由构建脚本从版本目录注入） | 模拟器 About 页截图；`aapt2` 与 `dumpsys package` 版本号一致 | 已验证 |
 | 14 | 签名两条通道：本地 `keystore.properties` / CI 环境变量 | `app/build.gradle.kts` 签名解析与配置阶段校验、`keystore.properties.example` | 两条通道分别本地构建 Release 成功；`apksigner verify` 通过；不完整配置与缺失配置分别给出中文错误 | 已验证（测试 keystore） |
-| 15 | 打 tag 触发 CI 构建 + 自动发布 Release | `.github/workflows/release.yml` | `actionlint 1.7.12` 通过；`bash -n` 通过；YAML 可解析；本地按 CI 命令等价构建成功 | 已实现，GitHub 托管 runner 上未实际运行 |
-| 16 | 只有推送 tag 才能触发 CI 构建 | `.github/workflows/release.yml` 仅含 `on.push.tags: ['v*.*.*']` | 文件检查：无 `branches`、`pull_request`、`workflow_dispatch`；`actionlint` 通过 | 已验证（静态） |
+| 15 | 打 tag 触发 CI 构建 + 自动发布 Release | `.github/workflows/release.yml` | `actionlint 1.7.12` 通过；tag `v1.0.0` 触发 GitHub Actions run `50955640498` 成功，Release 已发布 APK + `.sha256` | 已验证（该 Release 为旧三筊版本，修正版待推 `v1.0.1`） |
+| 16 | 只有推送 tag 才能触发 CI 构建 | `.github/workflows/release.yml` 仅含 `on.push.tags: ['v*.*.*']` | 文件检查无 `branches` / `pull_request` / `workflow_dispatch`；仅推送 tag `v1.0.0` 后产生 1 次 run | 已验证（静态 + 实际运行） |
 | 17 | README 覆盖构建、签名、发版全流程；给出 GitHub 仓库 Actions 参数与值 | `README.md` 第 6–8 节，尤其 8.3 参数表 | 参数名与工作流 `secrets.*` 逐一核对一致 | 已验证（文档与代码核对） |
 | 18 | 使用最新稳定类库 | `gradle/libs.versions.toml` | AGP 9.5.3、Gradle 9.9.4、Kotlin 2.5.0、Compose BOM 2026.12.00、Room 2.8.5、DataStore 1.3.0、Coroutines 1.11.0、Lifecycle 2.11.1 等；Actions 为 checkout@v7 / setup-java@v6 / setup-gradle@v6 | 已验证（查询 Maven / GitHub 最新稳定版本） |
 | 19 | 应用内更新，带下载进度，更新源为 GitHub | `data/update/*`、`AppViewModel` 更新状态机、`AboutScreen.UpdateSection` | 本地模拟 Release 端到端：检查到 v1.0.1 → 14% 进度（4.9 / 35.4 MB）→ 校验通过 → 授权 → 系统安装成功（versionCode 10001）；真实 GitHub API 403 限流错误提示 | 已验证（本地模拟 Release + 真实 APK）；真实仓库在线更新成功路径未验证 |
@@ -31,6 +31,6 @@
 | 22 | 文档与代码逐项核对一致 | `README.md`、本表、`libs.versions.toml`、`app/build.gradle.kts` | 版本、minSdk、测试数量、APK 大小、命令、Actions 参数逐项核对 | 已验证 |
 | 23 | 二进制 / 格式解析用真实文件验证 | `app/src/test/resources/fixtures/`、`ApkDownloaderTest`、`GitHubReleaseParserTest`、模拟器更新流程 | 真实 GitHub API JSON（termux v0.118.3）解析；真实 PNG 下载后用 `ImageIO` 解码；真实 37 MB APK 下载、SHA-256 校验、签名校验并由系统安装 | 已验证 |
 | 24 | 使用跨平台框架实现 | — | 需求与「原生 Android」冲突，按原生实现并在 README 第 1 节说明 | 假设 / 取舍（未实现跨平台） |
-| 25 | 不确定处明确标注，不把未验证说成通过 | `README.md` 11.3 节、本表状态列 | 列出 GitHub Actions 真实运行、生产 keystore、物理手机传感器、无传感器降级、真实仓库在线更新等未验证项 | 已验证（文档透明） |
+| 25 | 不确定处明确标注，不把未验证说成通过 | `README.md` 11.3 节、本表状态列 | 列出物理手机传感器、无传感器降级、真实仓库在线更新成功路径、音效听感等未验证项 | 已验证（文档透明） |
 | 26 | 投掷与落定音效 | `res/raw/*.wav`、`audio/SoundEffects.kt`、`AppViewModel.toss`、`TossStage` 落地回调 | 3 个真实 PCM WAV 资源（16-bit / 44.1kHz mono）打包；SoundPool 控制器接入抛起 / 落地 / 圣杯三种时机；已验证编译与投掷调用链 | 已验证（代码与资源打包）；模拟器 -no-audio 未实际听音 |
 | 27 | 筊杯美术与动态效果 | `ui/components/Cups.kt` | 两枚实心漆木筊杯（高光 / 木纹 / 描金 / 软阴影）；多关键帧抛起→翻转→回弹→落定动画、运动拖尾与落地涟漪 | 已实现并经模拟器截图与投掷流程复核 |
