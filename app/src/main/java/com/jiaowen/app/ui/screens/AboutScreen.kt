@@ -143,7 +143,7 @@ fun AboutScreen(
                 PermissionRow(
                     icon = JwIcon.SENSOR,
                     title = "传感器（陀螺仪 / 加速度计）",
-                    description = "无需系统权限。仅用于识别摇动动作；未检测到任一传感器时，自动降级为手动投掷。",
+                    description = "无需系统权限。仅识别上下摇动，左右晃动不会触发；未检测到任一传感器时，自动降级为手动投掷。",
                 )
                 Spacer(Modifier.height(12.dp))
                 PermissionRow(

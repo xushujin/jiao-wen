@@ -25,7 +25,7 @@
 
 ## 1. 功能
 
-- **问卦**：输入所问之事（最多 120 字，提供三条示例问题），默认通过陀螺仪 + 加速度计融合检测摇动 / 甩动触发投掷；一对筊杯腾空翻转、落地回弹后落定，展示每枚阴 / 阳与总卦象（圣杯 / 阳杯 / 阴杯）、签语、解读与建议。
+- **问卦**：输入所问之事（最多 120 字，提供三条示例问题），默认通过陀螺仪 + 加速度计融合检测**上下（屏幕竖向）**摇动 / 甩动触发投掷；左右、前后晃动不触发，横屏时自动按屏幕方向换算竖向轴；一对筊杯腾空翻转、落地回弹后落定，展示每枚阴 / 阳与总卦象（圣杯 / 阳杯 / 阴杯）、签语、解读与建议。
 - **降级手动投掷**：陀螺仪或加速度计任一缺失（`SensorAvailability.Unavailable`）时，界面显示「手动模式 · 原因」，并始终保留手动「投掷筊杯」按钮；检测不到传感器、摇动幅度不足或用户不便摇动时都可手动投掷。
 - **卦历**：每次落定自动写入本机 Room 数据库；支持按全部 / 圣杯 / 阳杯 / 阴杯 / 收藏筛选，查看详情、收藏、分享、单条删除、清空全部（删除均有二次确认）。
 - **分享**：问卦结果与卦历详情均可调起系统分享面板，分享纯文本卦象（含问题、筊面、卦象、签语、解读、建议、时间与娱乐声明）。
@@ -121,7 +121,7 @@
 │       │   └── util/                    # 时间/字节格式化、系统分享
 │       ├── main/res/                    # 主题 XML、自适应图标、生图筊杯与 Logo PNG、FileProvider、备份规则
 │       ├── debug/                       # 仅 debug 允许访问 10.0.2.2/localhost 明文 HTTP（本地更新联调）
-│       ├── test/                        # 65 个 JVM 单测 + fixtures（真实 GitHub API JSON、真实 PNG、JiaoWen Release fixture）
+│       ├── test/                        # 72 个 JVM 单测 + fixtures（真实 GitHub API JSON、真实 PNG、JiaoWen Release fixture）
 │       └── androidTest/                 # Room 读写测试 + 1→2、2→3 迁移测试
 ├── gradle/libs.versions.toml
 ├── gradle.properties                    # updateRepo 等本地配置
@@ -362,7 +362,7 @@ gh secret set ANDROID_KEY_PASSWORD
 
 | 项目 | 命令 | 结果 |
 | --- | --- | --- |
-| JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **65 / 65 通过**：`JiaobeiRulesTest` 16、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
+| JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **72 / 72 通过**：`JiaobeiRulesTest` 16、`ShakeDetectorTest` 22、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
 | 仪器测试 | `./gradlew :app:connectedDebugAndroidTest` | **8 / 8 通过**：`HistoryDatabaseTest` 5、`HistoryDatabaseMigrationTest` 3（真实 v1→2 迁移、v2→3 逐掩码卦象保持映射、收藏更新与新行插入） |
 | Release Lint | `./gradlew :app:lintRelease` | **通过，0 error / 0 warning**（`warningsAsErrors = true`，`abortOnError = true`） |
 | CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（3,832,588 字节，约 3.65 MB，含写实杯身与 Logo PNG），`apksigner verify` 通过（v2 签名） |
@@ -383,6 +383,7 @@ gh secret set ANDROID_KEY_PASSWORD
 - 全场景解读：结果卡自动定位到卦象标题，依次展示签语、筊面、总解读、建议与 8 个分场景参考；卦历详情弹窗可滚动展示同一套内容。
 - 新 Logo：桌面图标为深墨底圆形双月牙金云纹徽标；顶栏与关于页 hero 使用同一 Logo，截图复核清晰无裁切。
 - 摇动投掷：模拟器控制台注入真实陀螺仪 + 加速度计脉冲（`adb emu sensor set gyroscope 5:0:0` 与 `acceleration 0:0:18`，随后复位），成功触发一对筊杯投掷并记录来源「摇动投掷」。
+- 方向门控：`ShakeDetector` 仅接受屏幕竖向分量，要求竖向加速度 / 角速度达到阈值且至少为水平分量的 1.5 倍；单测覆盖左右晃动、前后晃动、水平占优的对角晃动均不触发，竖向占优与横屏轴换算可触发。模拟器端到端复核：注入 `acceleration 18:0:9.8` + `gyroscope 0:5:0`（左右晃动）后界面保持未投掷；随后注入 `acceleration 0:18:9.8` + `gyroscope 5:0:0`（上下晃动）成功触发并落定为「阴 · 阴」。
 - 分享：系统分享面板（ChooserActivity）打开并显示卦象文本预览。
 - 音效：三个 WAV 资源随 APK 打包；SoundPool 加载、抛起 / 落地 / 圣杯轻鸣的调用链在投掷流程中未报错。验证用模拟器以 `-no-audio` 启动，未做实际听音评估。
 - 卦历：空状态、列表、筛选条展示、详情弹窗、单条删除二次确认及删除后回到空状态均已实际点击验证；收藏星标、筛选切换、清空全部确认弹窗仅做代码检查，未逐项点击。

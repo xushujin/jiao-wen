@@ -36,17 +36,28 @@ class ShakeDetectorTest {
             }
         }
 
-        /** 连续若干帧「加速度脉冲 + 角速度脉冲」，返回期间是否触发过。 */
+        /** 连续若干帧「竖向加速度脉冲 + 竖向角速度脉冲」，返回期间是否触发过。 */
         fun pulse(steps: Int = 5, gyroFirst: Boolean = true): Boolean {
             var triggered = false
             repeat(steps) {
                 if (gyroFirst) {
                     if (gyro(gx = 4.0f)) triggered = true
-                    if (accel(az = GRAVITY + 8.0f)) triggered = true
+                    if (accel(ay = 8.0f)) triggered = true
                 } else {
-                    if (accel(az = GRAVITY + 8.0f)) triggered = true
+                    if (accel(ay = 8.0f)) triggered = true
                     if (gyro(gx = 4.0f)) triggered = true
                 }
+                step()
+            }
+            return triggered
+        }
+
+        /** 左右晃动：X 轴线性加速度 + 绕 Y 轴角速度。 */
+        fun horizontalPulse(steps: Int = 6): Boolean {
+            var triggered = false
+            repeat(steps) {
+                if (gyro(gx = 0.05f, gy = 4.0f, gz = 0.05f)) triggered = true
+                if (accel(ax = 8.0f, ay = 0.2f, az = GRAVITY)) triggered = true
                 step()
             }
             return triggered
@@ -68,9 +79,9 @@ class ShakeDetectorTest {
         repeat(120) { index ->
             // 模拟手持轻微晃动：线性加速度与角速度都低于阈值
             val phase = index * 0.25f
-            val az = GRAVITY + 1.2f * kotlin.math.sin(phase)
+            val ay = 1.2f * kotlin.math.sin(phase)
             val gx = 0.5f * kotlin.math.cos(phase)
-            if (rig.accel(az = az)) triggered = true
+            if (rig.accel(ay = ay)) triggered = true
             if (rig.gyro(gx = gx)) triggered = true
             rig.step()
         }
@@ -97,7 +108,7 @@ class ShakeDetectorTest {
         var triggered = false
         repeat(6) {
             if (rig.gyro()) triggered = true
-            if (rig.accel(az = GRAVITY + 8.0f)) triggered = true
+            if (rig.accel(ay = 8.0f)) triggered = true
             rig.step()
         }
         assertFalse(triggered)
@@ -118,7 +129,7 @@ class ShakeDetectorTest {
         rig.warmUp()
         var triggerCount = 0
         repeat(5) {
-            if (rig.accel(az = GRAVITY + 8.0f)) triggerCount++
+            if (rig.accel(ay = 8.0f)) triggerCount++
             if (rig.gyro(gx = 4.0f)) triggerCount++
             rig.step()
         }
@@ -132,7 +143,7 @@ class ShakeDetectorTest {
         // 仅陀螺仪峰值，时间前进 320ms 后才出现加速度峰值
         assertFalse(rig.gyro(gx = 4.0f))
         rig.timeNanos += 320_000_000L
-        assertFalse(rig.accel(az = GRAVITY + 8.0f))
+        assertFalse(rig.accel(ay = 8.0f))
     }
 
     @Test
@@ -141,7 +152,7 @@ class ShakeDetectorTest {
         rig.warmUp()
         assertFalse(rig.gyro(gx = 4.0f))
         rig.timeNanos += 300_000_000L
-        assertTrue(rig.accel(az = GRAVITY + 8.0f))
+        assertTrue(rig.accel(ay = 8.0f))
     }
 
     @Test
@@ -175,7 +186,7 @@ class ShakeDetectorTest {
         // 只有加速度计脉冲，没有新的陀螺仪峰值 → 不触发
         var accelOnlyTriggered = false
         repeat(5) {
-            if (rig.accel(az = GRAVITY + 8.0f)) accelOnlyTriggered = true
+            if (rig.accel(ay = 8.0f)) accelOnlyTriggered = true
             if (rig.gyro()) accelOnlyTriggered = accelOnlyTriggered
             rig.step()
         }
@@ -207,7 +218,7 @@ class ShakeDetectorTest {
         rig.detector.reset()
         assertEquals(0f, rig.detector.motionLevel, 0.0001f)
         // reset 后前几帧加速度只用于建立重力估计，不参与触发
-        rig.accel(az = GRAVITY + 8.0f)
+        rig.accel(ay = 8.0f)
         rig.gyro(gx = 4.0f)
         rig.step()
         rig.detector.reset()
@@ -221,6 +232,81 @@ class ShakeDetectorTest {
         // 第一帧即使加速度很大，也只作为重力初值，不产生线性加速度峰值
         assertFalse(detector.onAccelerometer(1_000L, 0f, 0f, 20f))
         assertFalse(detector.onGyroscope(1_000_000L, 5f, 0f, 0f))
+    }
+
+    @Test
+    fun `horizontal left right shake never triggers`() {
+        val rig = Rig()
+        rig.warmUp()
+        assertFalse(rig.horizontalPulse(steps = 8))
+        assertTrue(rig.detector.motionLevel < 0.2f)
+    }
+
+    @Test
+    fun `forward backward shake along z never triggers`() {
+        val rig = Rig()
+        rig.warmUp()
+        var triggered = false
+        repeat(6) {
+            if (rig.gyro(gx = 0.05f, gy = 4.0f, gz = 0.05f)) triggered = true
+            if (rig.accel(az = GRAVITY + 8.0f, ay = 0.2f)) triggered = true
+            rig.step()
+        }
+        assertFalse(triggered)
+    }
+
+    @Test
+    fun `diagonal shake with horizontal dominance is rejected`() {
+        val rig = Rig()
+        rig.warmUp()
+        var triggered = false
+        repeat(6) {
+            if (rig.gyro(gx = 4.0f, gy = 6.0f)) triggered = true
+            if (rig.accel(ax = 8.0f, ay = 5.0f)) triggered = true
+            rig.step()
+        }
+        assertFalse(triggered)
+    }
+
+    @Test
+    fun `vertical dominant diagonal shake still triggers`() {
+        val rig = Rig()
+        rig.warmUp()
+        var triggered = false
+        repeat(6) {
+            if (rig.gyro(gx = 4.0f, gy = 1.5f)) triggered = true
+            if (rig.accel(ax = 2.0f, ay = 8.0f)) triggered = true
+            rig.step()
+        }
+        assertTrue(triggered)
+    }
+
+    @Test
+    fun `landscape rotation maps vertical shake to x axis`() {
+        val rig = Rig()
+        rig.detector.setScreenRotation(1)
+        rig.warmUp()
+        // 竖屏时的左右晃动（X 轴 + 绕 Y 轴），在横屏下正是上下晃动
+        var triggered = false
+        repeat(6) {
+            if (rig.gyro(gx = 0.05f, gy = 4.0f, gz = 0.05f)) triggered = true
+            if (rig.accel(ax = 8.0f, ay = 0.2f, az = GRAVITY)) triggered = true
+            rig.step()
+        }
+        assertTrue(triggered)
+    }
+
+    @Test
+    fun `landscape rotation rejects portrait vertical shake`() {
+        val rig = Rig()
+        rig.detector.setScreenRotation(3)
+        rig.warmUp()
+        assertFalse(rig.pulse())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `zero dominance ratio is rejected`() {
+        ShakeDetector(ShakeDetector.ShakeConfig(verticalDominanceRatio = 0f))
     }
 
     @Test(expected = IllegalArgumentException::class)

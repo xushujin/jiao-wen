@@ -237,12 +237,12 @@ fun AskScreen(
         BasicText(
             text = when {
                 ask.phase == AskPhase.THROWING -> "静候片刻，筊杯即将落定"
-                ask.question.isBlank() -> "先写下所问之事，再摇动手机或点按投掷"
+                ask.question.isBlank() -> "先写下所问之事，再上下摇动手机或点按投掷"
                 sensorAvailability is SensorAvailability.Available && ask.phase == AskPhase.REVEALED ->
-                    "再摇一次可重新投掷，或点按上方按钮"
+                    "再上下摇一次可重新投掷，或点按上方按钮"
 
                 sensorAvailability is SensorAvailability.Available ->
-                    "握稳手机轻甩一下即可投掷；也可以点按上方按钮"
+                    "握稳手机上下轻甩一下即可投掷；左右晃动不会触发，也可以点按上方按钮"
 
                 else -> "${unavailableReason(sensorAvailability)}，已降级为手动投掷"
             },
@@ -407,7 +407,7 @@ private fun ModePill(
         ask.phase == AskPhase.REVEALED && round != null ->
             "筊杯已定 · ${JiaobeiRules.formatFaces(JiaobeiRules.facesFromMask(round.mask))}"
 
-        sensorAvailability is SensorAvailability.Available -> "轻摇手机投掷 · 陀螺仪与加速度计已就绪"
+        sensorAvailability is SensorAvailability.Available -> "上下轻摇手机投掷 · 仅识别竖向晃动"
         else -> "手动模式 · ${unavailableReason(sensorAvailability)}"
     }
     Row(modifier = modifier, horizontalArrangement = Arrangement.Center) {

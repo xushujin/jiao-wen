@@ -5,8 +5,11 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
+import android.view.Display
+import android.view.Surface
 import com.jiaowen.app.domain.ShakeDetector
 import kotlin.math.abs
 
@@ -25,7 +28,8 @@ class ShakeSensorController(
     private val onShake: () -> Unit,
     private val onMotionLevel: (Float) -> Unit,
 ) : SensorEventListener {
-    private val sensorManager = context.applicationContext.getSystemService(SensorManager::class.java)
+    private val appContext = context.applicationContext
+    private val sensorManager = appContext.getSystemService(SensorManager::class.java)
     private val gyroscope: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
     private val accelerometer: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     private val detector = ShakeDetector()
@@ -47,6 +51,7 @@ class ShakeSensorController(
         val manager = sensorManager ?: return
         val gyro = gyroscope ?: return
         val accel = accelerometer ?: return
+        detector.setScreenRotation(currentRotation())
         detector.reset()
         lastReportedLevel = 0f
         onMotionLevel(0f)
@@ -88,6 +93,12 @@ class ShakeSensorController(
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+    /** 读取当前屏幕旋转方向，使「上下晃动」在竖屏 / 横屏下都对应屏幕竖向。 */
+    private fun currentRotation(): Int {
+        val displayManager = appContext.getSystemService(DisplayManager::class.java)
+        return displayManager?.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
+    }
 
     private companion object {
         const val LEVEL_REPORT_STEP = 0.04f

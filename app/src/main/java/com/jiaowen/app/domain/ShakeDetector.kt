@@ -1,17 +1,19 @@
 package com.jiaowen.app.domain
 
-import kotlin.math.sqrt
+import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.sqrt
 
 /**
  * 融合陀螺仪与加速度计的摇动检测器（纯 Kotlin，无 Android 依赖，便于单元测试）。
  *
  * 判定逻辑：
- * 1. 加速度计通过一阶低通估计重力，减去重力后得到线性加速度幅值；
- * 2. 陀螺仪取三轴角速度幅值；
- * 3. 在 [ShakeConfig.coincidenceWindowNanos] 时间窗内，陀螺仪峰值与线性加速度峰值
- *    同时达到各自阈值才判定为一次有效摇动，避免走路、轻放等单传感器误触；
- * 4. 触发后进入冷却时间，防止一次甩动被重复计数。
+ * 1. 加速度计通过一阶低通估计重力，减去重力后得到线性加速度；
+ * 2. 仅取「屏幕竖向」分量作为有效摇动：竖屏取 Y 轴、横屏取 X 轴（由 [setScreenRotation] 设置）；
+ * 3. 竖向线性加速度与竖向角速度必须同时达到阈值，且各自明显大于水平分量
+ *    （[ShakeConfig.verticalDominanceRatio] 倍），左右 / 前后晃动会被拒绝；
+ * 4. 在 [ShakeConfig.coincidenceWindowNanos] 时间窗内两类峰值同时出现才判定为一次有效摇动，
+ *    触发后进入冷却时间，防止一次甩动被重复计数。
  *
  * 时间戳使用传感器事件的 `timestamp`（`SystemClock.elapsedRealtimeNanos()` 时基），单位为纳秒。
  */
@@ -26,11 +28,13 @@ class ShakeDetector(
         val gravityAlpha: Float = 0.80f,
         val warmupAccelSamples: Int = 3,
         val levelDecayPerEvent: Float = 0.86f,
+        val verticalDominanceRatio: Float = 1.5f,
     )
 
     private val gravity = FloatArray(3)
     private var hasGravity = false
     private var accelSamples = 0
+    private var landscape = false
 
     private var lastGyroPeakTime = NONE
     private var lastAccelPeakTime = NONE
@@ -50,6 +54,16 @@ class ShakeDetector(
         require(config.cooldownNanos >= 0L) { "cooldownNanos 不能为负" }
         require(config.gravityAlpha in 0f..1f) { "gravityAlpha 必须在 0..1 之间" }
         require(config.warmupAccelSamples >= 0) { "warmupAccelSamples 不能为负" }
+        require(config.verticalDominanceRatio > 0f) { "verticalDominanceRatio 必须大于 0" }
+    }
+
+    /**
+     * 设置屏幕方向（Surface.ROTATION_0..3），用于把「上下晃动」映射到设备坐标轴。
+     * 竖屏取 Y 轴与绕 X 轴角速度；横屏取 X 轴与绕 Y 轴角速度。
+     */
+    fun setScreenRotation(rotation: Int) {
+        val normalized = ((rotation % 4) + 4) % 4
+        landscape = normalized == 1 || normalized == 3
     }
 
     /** 清空重力估计、峰值与冷却状态；重新注册传感器监听时调用。 */
@@ -89,16 +103,21 @@ class ShakeDetector(
         val lx = x - gravity[0]
         val ly = y - gravity[1]
         val lz = z - gravity[2]
-        val linearMagnitude = sqrt(lx * lx + ly * ly + lz * lz)
+        val vertical = if (landscape) lx else ly
+        val horizontal = if (landscape) sqrt(ly * ly + lz * lz) else sqrt(lx * lx + lz * lz)
+        val verticalAbs = abs(vertical)
+        val dominance = dominanceWeight(verticalAbs, horizontal)
         accelSamples++
 
-        accelLevel = (linearMagnitude / config.linearAccelThreshold).coerceIn(0f, 1f)
+        accelLevel = (verticalAbs / config.linearAccelThreshold).coerceIn(0f, 1f) * dominance
         updateMotionLevel()
 
         if (accelSamples <= config.warmupAccelSamples) {
             return false
         }
-        if (linearMagnitude >= config.linearAccelThreshold) {
+        val verticalPeak = verticalAbs >= config.linearAccelThreshold &&
+            verticalAbs >= config.verticalDominanceRatio * horizontal
+        if (verticalPeak) {
             lastAccelPeakTime = timestampNanos
         }
         return evaluate(timestampNanos)
@@ -109,15 +128,24 @@ class ShakeDetector(
      * @return 本帧是否与加速度计峰值共同构成一次有效摇动
      */
     fun onGyroscope(timestampNanos: Long, x: Float, y: Float, z: Float): Boolean {
-        val magnitude = sqrt(x * x + y * y + z * z)
-        gyroLevel = (magnitude / config.gyroThresholdRadPerSec).coerceIn(0f, 1f)
+        val vertical = if (landscape) y else x
+        val horizontal = if (landscape) sqrt(x * x + z * z) else sqrt(y * y + z * z)
+        val verticalAbs = abs(vertical)
+        gyroLevel = (verticalAbs / config.gyroThresholdRadPerSec).coerceIn(0f, 1f) *
+            dominanceWeight(verticalAbs, horizontal)
         updateMotionLevel()
 
-        if (magnitude >= config.gyroThresholdRadPerSec) {
+        val verticalPeak = verticalAbs >= config.gyroThresholdRadPerSec &&
+            verticalAbs >= config.verticalDominanceRatio * horizontal
+        if (verticalPeak) {
             lastGyroPeakTime = timestampNanos
         }
         return evaluate(timestampNanos)
     }
+
+    /** 竖向分量越占优，权重越接近 1；水平分量压过竖向时快速衰减，避免左右晃动点亮光圈。 */
+    private fun dominanceWeight(verticalAbs: Float, horizontal: Float): Float =
+        (verticalAbs / (config.verticalDominanceRatio * horizontal + 1e-3f)).coerceIn(0f, 1f)
 
     private fun updateMotionLevel() {
         motionLevel = max(max(gyroLevel, accelLevel), motionLevel * config.levelDecayPerEvent)
