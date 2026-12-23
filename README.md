@@ -5,13 +5,13 @@
 **JiaoWen（筊问）** 是一个用 **Kotlin + Jetpack Compose** 写成的原生 Android 应用：写下问题，轻摇手机（陀螺仪 + 加速度计）或点按按钮投掷一对筊杯，查看阴 / 阳 / 圣杯结果与简明解读，并自动记入本机卦历。界面采用新拟态（Neumorphism）语言与民俗配色，支持四套主题、分享、关于页与基于 GitHub Releases 的应用内更新。
 
 <p>
-  <img src="docs/screenshots/01-home-cinnabar.png" width="220" alt="问卦页 · 朱砂" />
-  <img src="docs/screenshots/02-result-sheng.png" width="220" alt="圣杯结果" />
+  <img src="docs/screenshots/01-home-cinnabar.png" width="220" alt="问卦页 · 新 Logo 与写实筊杯" />
+  <img src="docs/screenshots/02-result-reading.png" width="220" alt="结果卡 · 全场景解读" />
   <img src="docs/screenshots/04-theme-sheet.png" width="220" alt="主题面板" />
 </p>
 <p>
-  <img src="docs/screenshots/05-home-ink.png" width="220" alt="墨夜主题 · 问卦页" />
-  <img src="docs/screenshots/06-about-ink.png" width="220" alt="墨夜主题 · 关于页" />
+  <img src="docs/screenshots/05-app-icon.png" width="220" alt="桌面新图标" />
+  <img src="docs/screenshots/06-about.png" width="220" alt="关于页 · 新 Logo" />
   <img src="docs/screenshots/08-update-progress.png" width="220" alt="应用内更新进度" />
 </p>
 
@@ -19,7 +19,7 @@
 
 > 逐项需求对照与验证状态见 [`docs/requirements-checklist.md`](docs/requirements-checklist.md)。
 
-> **当前发版状态（2026-12-22）**：仓库 `xushujin/jiao-wen` 已推送 tag `v1.0.0`，GitHub Actions run `50955640498` 成功，Release 已发布 `JiaoWen-1.0.0.apk` + `.sha256`。但该 tag 指向修正前的三筊版本；**本地 `main` 已改为传统两枚筊杯并加入音效 / 新动效（commit `118f38f`），尚未推送**。请推送该提交并打 `v1.0.1` 以发布修正版（versionCode 10001，可被应用内更新识别）。
+> **当前发版状态（2026-12-22）**：仓库 `xushujin/jiao-wen` 已依次发布 `v1.0.0`、`v1.0.1`、`v1.0.2`（最新 run `50977974623` 成功）；`v1.0.2` 对应两枚筊杯 + 匹配轮廓平面杯。**本次「精致杯身 / 新 Logo / 全场景解读」改动尚未提交与推送**，待提交后建议打 `v1.0.3`（versionCode 10003）发布。
 
 ---
 
@@ -55,11 +55,18 @@
 
 合计：**圣杯 1/2、阳杯 1/4、阴杯 1/4**。民俗中「慎重起见连续掷三次圣杯」的“三”指**投掷次数**，不是筊杯数量。规则与文案集中在 `domain/JiaobeiRules.kt`；`domain/TossGenerator.kt` 使用 `kotlin.random.Random` 自实现投掷，不使用现成占卜 / 随机结果库。结果仅供民俗文化体验与娱乐，不构成医疗、投资、法律等专业建议。
 
+### 结果与全场景解读
+
+- **4 种筊面组合全部覆盖**：`阳 · 阴` 与 `阴 · 阳` 同属圣杯，但按左右爻象分别给出「阳开阴合，先声后定」与「阴敛阳生，先静后成」两套签语、解读与建议；`阳 · 阳` 为阳杯 / 笑杯，`阴 · 阴` 为阴杯 / 怒杯。
+- **3 种卦象 × 8 类生活场景**：每种卦象都提供 **事业、学业、财运、感情、健康、出行、人际、抉择** 八类简明参考（共 24 条场景文案），结果卡默认全部展示，卦历详情同步展示，分享文本也附带完整场景参考。
+- 文案集中在 `domain/JiaobeiRules.kt`，历史记录仍只存 `faces_mask`，由规则实时推导解读；新增场景时无需数据库迁移。
+
 ### 音效与动效
 
 - `res/raw/toss_swoosh.wav`、`toss_clack.wav`、`verdict_chime.wav`（内容为木杯轻叩）是项目自生成并打包的真实 PCM WAV 资源；`audio/SoundEffects.kt` 用 Android 系统 `SoundPool` 自实现播放，不引入第三方音频库。抛起时播放轻微挥出声，落地帧播放筊杯撞击声，圣杯揭晓时播放短促木杯轻叩（阴杯 / 阳杯不鸣）。
-- `app/src/main/res/drawable-nodpi/jiaobei_yin.png` 是通过生图接口（`gpt-image-2.5-flare`）生成的写实朱漆凸背照片（木纹、高光与描金边），生成后用连通域抠图去除纯灰背景并转为透明 PNG。
-- `jiaobei_yang.png` 的平面杯**沿用凸面杯的同一轮廓**，用生图接口产出的浅木纹填充并加内沿暗部合成，确保两枚杯真正是一对、外形一致，而不是两只不同形状的碗。**API 密钥只用于生成时的一次性请求，不写入仓库。**
+- `app/src/main/res/drawable-nodpi/jiaobei_yin.png` 是通过生图接口（`gpt-image-2.5-flare`）生成的写实朱漆凸背照片（深红漆面、木纹、高光与描金边），生成后用连通域抠图去除纯白背景并转为透明 PNG。
+- `jiaobei_yang.png` 的平面杯**沿用凸面杯的同一轮廓**，用同接口生成的浅色檀木纹理填充并加内沿暗部与描金边合成，确保两枚杯真正是一对、外形一致。
+- `jiaobei_logo.png` 是同一接口生成的 App Logo：朱漆与浅木两枚月牙环抱成圆、金色云纹与金印点；抠图后作为顶栏 / 关于页徽标，并用 `ic_launcher_foreground.png` + 深墨底色 `#16100E` 制作 Android 自适应图标（含 monochrome 层）。**API 密钥只用于生成时的一次性请求，不写入仓库。**
 - `ui/components/Cups.kt` 使用 `ImageBitmap.imageResource` 加载这两张真实照片，按设计框等比缩放绘制；投掷采用多关键帧动作轨迹：双手握杯 → 向后引 → 向前甩 → 脱手翻滚 → 落地轻弹 → 轻晃停稳，翻转时横向压缩模拟侧影，并随高度改变投影，配合运动拖尾与落地涟漪。
 
 ---
@@ -71,7 +78,7 @@
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
 | 语言 | Kotlin 2.5.0 | AGP 9.5 内置 Kotlin；通过 Compose 编译器插件 2.5.0 对齐 KGP 版本 |
-| UI | Jetpack Compose BOM 2026.12.00 | Compose UI / Foundation / Animation 1.13.1，Material 3 1.5.0（仅基础组件，界面与图标全部自绘） |
+| UI | Jetpack Compose BOM 2026.12.00 | Compose UI / Foundation / Animation 1.13.1，Material 3 1.5.0（仅基础组件；界面与图标以自绘为主，筊杯与 Logo 使用生图资源） |
 | 构建 | AGP 9.5.3 / Gradle 9.9.4 / KSP 2.3.16 | JDK 21；`compileSdk = 37`、`compileSdkMinor = 2`（Android 17.2）、`targetSdk = 37`、`minSdk = 28`（Android 9） |
 | 构建工具 | Android SDK Build-Tools 37.0.0 | `apksigner` 校验 Release 签名 |
 | Activity | androidx.activity:activity-compose 1.13.1 | 单 Activity + Compose，`enableEdgeToEdge()` |
@@ -112,9 +119,9 @@
 │       │   ├── audio/SoundEffects.kt    # SoundPool 自实现音效播放（无第三方音频库）
 │       │   ├── ui/                      # AppViewModel、JiaoWenApp、theme/、components/、screens/
 │       │   └── util/                    # 时间/字节格式化、系统分享
-│       ├── main/res/                    # 主题 XML、自适应图标、生图筊杯 PNG、FileProvider 路径、备份规则
+│       ├── main/res/                    # 主题 XML、自适应图标、生图筊杯与 Logo PNG、FileProvider、备份规则
 │       ├── debug/                       # 仅 debug 允许访问 10.0.2.2/localhost 明文 HTTP（本地更新联调）
-│       ├── test/                        # 63 个 JVM 单测 + fixtures（真实 GitHub API JSON、真实 PNG、JiaoWen Release fixture）
+│       ├── test/                        # 65 个 JVM 单测 + fixtures（真实 GitHub API JSON、真实 PNG、JiaoWen Release fixture）
 │       └── androidTest/                 # Room 读写测试 + 1→2、2→3 迁移测试
 ├── gradle/libs.versions.toml
 ├── gradle.properties                    # updateRepo 等本地配置
@@ -355,10 +362,10 @@ gh secret set ANDROID_KEY_PASSWORD
 
 | 项目 | 命令 | 结果 |
 | --- | --- | --- |
-| JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **63 / 63 通过**：`JiaobeiRulesTest` 14、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
+| JVM 单元测试 | `./gradlew :app:testDebugUnitTest` | **65 / 65 通过**：`JiaobeiRulesTest` 16、`ShakeDetectorTest` 15、`TossGeneratorTest` 4、`SemVerTest` 6、`GitHubReleaseParserTest` 10、`GitHubReleaseClientTest` 6、`ApkDownloaderTest` 8 |
 | 仪器测试 | `./gradlew :app:connectedDebugAndroidTest` | **8 / 8 通过**：`HistoryDatabaseTest` 5、`HistoryDatabaseMigrationTest` 3（真实 v1→2 迁移、v2→3 逐掩码卦象保持映射、收藏更新与新行插入） |
 | Release Lint | `./gradlew :app:lintRelease` | **通过，0 error / 0 warning**（`warningsAsErrors = true`，`abortOnError = true`） |
-| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（3,376,532 字节，约 3.22 MB，含写实杯身 PNG），`apksigner verify` 通过（v2 签名） |
+| CI 等价构建 | `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000 -PupdateRepo=hatim/jiao-wen --warning-mode=fail` | **BUILD SUCCESSFUL**，零编译警告；产出 `app-release.apk`（3,832,588 字节，约 3.65 MB，含写实杯身与 Logo PNG），`apksigner verify` 通过（v2 签名） |
 | 工作流静态检查 | `actionlint 1.7.12 .github/workflows/release.yml`；`bash -n` 检查全部 `run` 块；Ruby YAML 解析；在临时 git 仓库用假 `gh` 模拟 Publish 步骤（首次发布与重跑幂等两条路径） | 全部通过；生成的 `release-notes.md` 字段与 `gh release create/upload/edit` 参数符合预期 |
 
 测试亮点（对应「二进制 / 格式类解析用真实文件验证」）：
@@ -372,7 +379,9 @@ gh secret set ANDROID_KEY_PASSWORD
 
 - Release APK 安装启动正常；在 Release 包上实际完成手动投掷（阳 · 阳 · 阳 → 阳杯 / 笑杯）、写入卦历、查看详情、二次确认删除并回到空卦历，验证 R8 压缩后 UI、规则、Room 与删除链路均正常；关于页显示 `版本 1.0.0 · Build 10000`。
 - 输入框：使用系统键盘输入（`adb shell input text`）验证 state-based `BasicTextField` 同步、字数计数、清空按钮与示例问题。
-- 手动投掷：按钮触发 → 一对筊杯抛起、翻转、回弹落定 → 揭晓 → 自动记入卦历（来源「手动投掷」）；截图复核了朱漆凸背与浅木平面两枚杯的造型、落地阴影与结果卡。
+- 手动投掷：按钮触发 → 一对筊杯抛起、翻转、回弹落定 → 揭晓 → 自动记入卦历（来源「手动投掷」）；截图复核了精致朱漆凸背、同轮廓浅木平面杯、落地阴影与结果卡。
+- 全场景解读：结果卡自动定位到卦象标题，依次展示签语、筊面、总解读、建议与 8 个分场景参考；卦历详情弹窗可滚动展示同一套内容。
+- 新 Logo：桌面图标为深墨底圆形双月牙金云纹徽标；顶栏与关于页 hero 使用同一 Logo，截图复核清晰无裁切。
 - 摇动投掷：模拟器控制台注入真实陀螺仪 + 加速度计脉冲（`adb emu sensor set gyroscope 5:0:0` 与 `acceleration 0:0:18`，随后复位），成功触发一对筊杯投掷并记录来源「摇动投掷」。
 - 分享：系统分享面板（ChooserActivity）打开并显示卦象文本预览。
 - 音效：三个 WAV 资源随 APK 打包；SoundPool 加载、抛起 / 落地 / 圣杯轻鸣的调用链在投掷流程中未报错。验证用模拟器以 `-no-audio` 启动，未做实际听音评估。
@@ -382,7 +391,7 @@ gh secret set ANDROID_KEY_PASSWORD
 
 ### 11.3 尚未在真实环境验证的部分（如实标注）
 
-- **GitHub Actions 真实运行已验证**：tag `v1.0.0` 触发 run `50955640498` 成功并发布 Release（APK + `.sha256`）；该 Release 对应修正前的三筊版本，修正版需推送 `v1.0.1`。
+- **GitHub Actions 真实运行已验证**：`v1.0.0` / `v1.0.1` / `v1.0.2` 均触发成功并发布 Release；最新 `v1.0.2`（run `50977974623`）仍不含本次精致杯身、新 Logo 与全场景解读，需推送新提交并打 `v1.0.3`。
 - **生产 keystore**：GitHub Actions 已使用你配置的四个签名 Secret 成功发布 v1.0.0；本地复验仍使用临时测试 keystore（`/tmp/jiaowen-release.jks`，别名 `jiaowen`），勿用于正式发布。
 - **真实物理手机的摇动检测未验证**：传感器路径通过算法单测（合成时序）与模拟器虚拟传感器注入验证；不同手机传感器噪声与实际甩动力度可能需要微调 `ShakeConfig` 阈值。
 - **无传感器设备的降级界面未在真实无传感器设备上验证**：手动按钮路径已实测，`SensorAvailability.Unavailable` 分支由代码审查与类型约束保证；模拟器具备传感器，无法自然进入该分支。

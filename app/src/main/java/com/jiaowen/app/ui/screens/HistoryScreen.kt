@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -58,6 +60,7 @@ import com.jiaowen.app.ui.components.NeuButtonStyle
 import com.jiaowen.app.ui.components.NeuCard
 import com.jiaowen.app.ui.components.OrnamentDivider
 import com.jiaowen.app.ui.components.SectionTag
+import com.jiaowen.app.ui.components.ScenarioReadingList
 import com.jiaowen.app.ui.components.SoftIconButton
 import com.jiaowen.app.ui.components.VerdictSeal
 import com.jiaowen.app.ui.components.drawEmptyAltarCups
@@ -342,6 +345,12 @@ private fun HistoryDetailDialog(
     val reading = remember(record.facesMask) { record.reading }
     val verdictTint = verdictTint(record.verdict, palette)
     JwDialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 600.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             VerdictSeal(verdict = reading.verdict, size = 58.dp, rotation = -4f)
             Spacer(Modifier.width(12.dp))
@@ -420,6 +429,10 @@ private fun HistoryDetailDialog(
                 style = JwType.bodyMedium.copy(color = palette.ink, fontSize = 13.sp),
             )
         }
+        Spacer(Modifier.height(12.dp))
+        OrnamentDivider()
+        Spacer(Modifier.height(10.dp))
+        ScenarioReadingList(readings = reading.scenarios)
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NeuButton(
@@ -451,6 +464,7 @@ private fun HistoryDetailDialog(
                 tint = palette.danger,
                 inset = true,
             )
+        }
         }
     }
 }

@@ -22,17 +22,21 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.jiaowen.app.R
 import androidx.compose.ui.unit.sp
 import com.jiaowen.app.ui.AppTab
 import com.jiaowen.app.ui.theme.JwType
@@ -52,14 +56,20 @@ fun JwHeader(
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SealStamp(
-            text = "筊",
-            background = palette.accent,
-            contentColor = palette.onAccent,
-            size = 42.dp,
-            rotation = -3f,
-            fontSize = 21.sp,
-        )
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF16100E))
+                .border(1.dp, palette.gold.copy(alpha = 0.55f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.jiaobei_logo),
+                contentDescription = "筊问",
+                modifier = Modifier.size(36.dp),
+            )
+        }
         Spacer(Modifier.width(13.dp))
         Column(modifier = Modifier.weight(1f)) {
             BasicText(

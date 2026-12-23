@@ -1,6 +1,8 @@
 package com.jiaowen.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,12 +25,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jiaowen.app.BuildConfig
+import com.jiaowen.app.R
 import com.jiaowen.app.data.update.UpdateInfo
 import com.jiaowen.app.domain.AppTheme
 import com.jiaowen.app.ui.UpdateStatus
@@ -160,16 +166,21 @@ fun AboutScreen(
             }
 
             SectionCard(title = "掷筊规则与免责声明") {
-                RuleSummaryLine("圣杯 · 一阴一阳（1/2）", "阴阳相济，所问可行。")
+                RuleSummaryLine("圣杯 · 一阴一阳（1/2）", "阳阴先动后收；阴阳先静后成。")
                 Spacer(Modifier.height(7.dp))
                 RuleSummaryLine("阳杯（笑杯）· 两阳（1/4）", "笑而不答，宜把问题问得更具体。")
                 Spacer(Modifier.height(7.dp))
                 RuleSummaryLine("阴杯（怒杯）· 两阴（1/4）", "暂未获允，宜缓不宜急。")
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    text = "全场景覆盖：每种卦象均提供事业、学业、财运、感情、健康、出行、人际、抉择八类简明参考，四种筊面组合各有对应解读。",
+                    style = JwType.small.copy(color = palette.inkFaint, lineHeight = 19.sp),
+                )
                 Spacer(Modifier.height(12.dp))
                 OrnamentDivider()
                 Spacer(Modifier.height(10.dp))
                 BasicText(
-                    text = "本应用采用传统掷筊规则：一对两枚筊杯，一阴一阳为圣杯，两阳为笑杯，两阴为阴杯；慎重场合常连续掷三次圣杯。卦象由本机随机数与摇动触发产生，仅供民俗文化体验与娱乐，不构成医疗、投资、法律等任何专业建议。请理性看待，切勿沉迷。",
+                    text = "本应用采用传统掷筊规则：一对两枚筊杯，一阴一阳为圣杯（阳阴先动后收，阴阳先静后成），两阳为笑杯，两阴为阴杯；慎重场合常连续掷三次圣杯。卦象由本机随机数与摇动触发产生，仅供民俗文化体验与娱乐，不构成医疗、投资、法律等任何专业建议。请理性看待，切勿沉迷。",
                     style = JwType.small.copy(color = palette.inkSoft, lineHeight = 20.sp),
                 )
             }
@@ -205,14 +216,20 @@ private fun HeroCard() {
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SealStamp(
-                text = "筊",
-                background = palette.accent,
-                contentColor = palette.onAccent,
-                size = 72.dp,
-                rotation = -3f,
-                fontSize = 36.sp,
-            )
+            Box(
+                modifier = Modifier
+                    .size(94.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF16100E))
+                    .border(1.5.dp, palette.gold.copy(alpha = 0.60f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.jiaobei_logo),
+                    contentDescription = "筊问应用图标",
+                    modifier = Modifier.size(74.dp),
+                )
+            }
             Spacer(Modifier.height(14.dp))
             BasicText(
                 text = "筊问",

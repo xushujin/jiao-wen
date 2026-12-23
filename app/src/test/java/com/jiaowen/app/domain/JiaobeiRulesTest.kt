@@ -55,15 +55,21 @@ class JiaobeiRulesTest {
     }
 
     @Test
-    fun `sheng reading uses one yin one yang`() {
-        val reading = JiaobeiRules.readingForMask(1)
-        assertEquals(Verdict.SHENG, reading.verdict)
-        assertEquals("圣杯", reading.verdict.title)
-        assertEquals("圣筊", reading.verdict.alias)
-        assertEquals("阴阳相济，其兆为吉。", reading.poem)
-        assertTrue(reading.summary.contains("一阴一阳"))
-        assertTrue(reading.summary.contains("可行"))
-        assertTrue(reading.advice.startsWith("宜："))
+    fun `sheng reading uses one yin one yang and distinguishes left right order`() {
+        val yangYin = JiaobeiRules.readingForMask(1) // 左阳右阴
+        assertEquals(Verdict.SHENG, yangYin.verdict)
+        assertEquals("圣杯", yangYin.verdict.title)
+        assertEquals("圣筊", yangYin.verdict.alias)
+        assertEquals("阳开阴合，先声后定。", yangYin.poem)
+        assertTrue(yangYin.summary.contains("左阳右阴"))
+        assertTrue(yangYin.summary.contains("起势较快"))
+        assertTrue(yangYin.advice.startsWith("宜："))
+
+        val yinYang = JiaobeiRules.readingForMask(2) // 左阴右阳
+        assertEquals(Verdict.SHENG, yinYang.verdict)
+        assertEquals("阴敛阳生，先静后成。", yinYang.poem)
+        assertTrue(yinYang.summary.contains("左阴右阳"))
+        assertTrue(yinYang.summary.contains("先收敛"))
     }
 
     @Test
@@ -89,14 +95,14 @@ class JiaobeiRulesTest {
     }
 
     @Test
-    fun `both sheng masks share the same reading text`() {
+    fun `both sheng masks keep same verdict but have distinct omen wording`() {
         val left = JiaobeiRules.readingForMask(1)
         val right = JiaobeiRules.readingForMask(2)
         assertEquals(left.verdict, right.verdict)
-        assertEquals(left.poem, right.poem)
-        assertEquals(left.summary, right.summary)
-        assertEquals(left.advice, right.advice)
         assertNotEquals(left.faces, right.faces)
+        assertNotEquals(left.poem, right.poem)
+        assertNotEquals(left.summary, right.summary)
+        assertEquals(left.scenarios, right.scenarios)
     }
 
     @Test
@@ -110,8 +116,11 @@ class JiaobeiRulesTest {
         assertTrue(text.contains("所问：此行顺遂否？"))
         assertTrue(text.contains("筊面：阳 · 阴（自左至右）"))
         assertTrue(text.contains("卦象：圣杯（圣筊）"))
-        assertTrue(text.contains("签语：阴阳相济，其兆为吉。"))
-        assertTrue(text.contains("建议：宜：主动沟通，着手推进；行稳则致远。"))
+        assertTrue(text.contains("签语：阳开阴合，先声后定。"))
+        assertTrue(text.contains("建议：宜：先迈出第一步，再把细节和后续安排妥当。"))
+        assertTrue(text.contains("分场景参考："))
+        assertTrue(text.contains("· 事业："))
+        assertTrue(text.contains("· 抉择："))
         assertTrue(text.contains("2026年12月22日 10:30"))
         assertTrue(text.contains("仅供民俗文化体验与娱乐"))
         assertTrue(!text.contains("  ")) // 问题已去除首尾空白
@@ -119,9 +128,9 @@ class JiaobeiRulesTest {
 
     @Test
     fun `rule summary lists all three verdicts`() {
-        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("一阴一阳为圣杯"))
-        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("两阳为阳杯"))
-        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("两阴为阴杯"))
+        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("一阴一阳为圣杯（1/2）"))
+        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("两阳为阳杯 / 笑杯（1/4）"))
+        assertTrue(JiaobeiRules.RULE_SUMMARY.contains("两阴为阴杯 / 怒杯（1/4）"))
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -142,5 +151,28 @@ class JiaobeiRulesTest {
     @Test(expected = IllegalArgumentException::class)
     fun `maskOf rejects wrong cup count`() {
         JiaobeiRules.maskOf(listOf(CupFace.YIN, CupFace.YANG, CupFace.YIN))
+    }
+
+    @Test
+    fun `every combination covers all eight life scenarios with non empty text`() {
+        for (mask in 0 until 4) {
+            val reading = JiaobeiRules.readingForMask(mask)
+            assertEquals(LifeScenario.entries.size, reading.scenarios.size)
+            assertEquals(LifeScenario.entries, reading.scenarios.map { it.scenario })
+            reading.scenarios.forEach { item ->
+                assertTrue("mask=$mask scenario=${item.scenario}", item.text.isNotBlank())
+                assertTrue("mask=$mask scenario=${item.scenario} too short", item.text.length >= 24)
+            }
+        }
+    }
+
+    @Test
+    fun `three verdicts have distinct scenario guidance`() {
+        val sheng = JiaobeiRules.readingForMask(1).scenarios.map { it.text }
+        val yang = JiaobeiRules.readingForMask(3).scenarios.map { it.text }
+        val yin = JiaobeiRules.readingForMask(0).scenarios.map { it.text }
+        assertNotEquals(sheng, yang)
+        assertNotEquals(sheng, yin)
+        assertNotEquals(yang, yin)
     }
 }

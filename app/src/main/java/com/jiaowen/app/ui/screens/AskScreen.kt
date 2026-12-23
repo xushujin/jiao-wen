@@ -44,6 +44,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -55,7 +56,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -82,6 +86,7 @@ import com.jiaowen.app.ui.components.NeuButton
 import com.jiaowen.app.ui.components.NeuButtonStyle
 import com.jiaowen.app.ui.components.NeuCard
 import com.jiaowen.app.ui.components.OrnamentDivider
+import com.jiaowen.app.ui.components.ScenarioReadingList
 import com.jiaowen.app.ui.components.SectionTag
 import com.jiaowen.app.ui.components.TossStage
 import com.jiaowen.app.ui.components.VerdictSeal
@@ -115,14 +120,20 @@ fun AskScreen(
 ) {
     val palette = LocalJwPalette.current
     val context = LocalContext.current
+    val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
     var showRuleDialog by rememberSaveable { mutableStateOf(false) }
+    var columnTopInRoot by remember { mutableIntStateOf(0) }
+    var resultTopInRoot by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(ask.phase, ask.round?.roundId) {
         if (ask.phase == AskPhase.REVEALED) {
-            delay(360)
-            scrollState.animateScrollTo(scrollState.maxValue)
+            delay(650)
+            val contentTop = resultTopInRoot - columnTopInRoot + scrollState.value
+            val marginPx = with(density) { 56.dp.roundToPx() }
+            val target = (contentTop - marginPx).coerceIn(0, scrollState.maxValue)
+            scrollState.animateScrollTo(target)
         }
     }
 
@@ -131,6 +142,7 @@ fun AskScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .imePadding()
+            .onGloballyPositioned { columnTopInRoot = it.positionInRoot().y.toInt() }
             .verticalScroll(scrollState)
             .padding(bottom = 112.dp),
     ) {
@@ -194,7 +206,8 @@ fun AskScreen(
                     onAskAnother = { onResetRound(true) },
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
-                        .padding(top = 14.dp),
+                        .padding(top = 14.dp)
+                        .onGloballyPositioned { resultTopInRoot = it.positionInRoot().y.toInt() },
                 )
             }
         }
@@ -496,6 +509,10 @@ private fun ResultCard(
             )
         }
         Spacer(Modifier.height(14.dp))
+        OrnamentDivider()
+        Spacer(Modifier.height(10.dp))
+        ScenarioReadingList(readings = reading.scenarios)
+        Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NeuButton(
                 text = "分享此卦",
@@ -565,7 +582,7 @@ private fun RuleDialog(onDismiss: () -> Unit) {
         OrnamentDivider()
         Spacer(Modifier.height(10.dp))
         BasicText(
-            text = "这是传统掷筊的简化民俗规则：一对两枚，一阴一阳为圣杯。慎重场合常连续掷三次圣杯，这里的“三”是次数，不是筊杯数量。结果由本机随机数生成，仅供民俗文化体验与娱乐。",
+            text = "阳阴与阴阳同属圣杯：左阳右阴主「先动后收」，左阴右阳主「先静后成」。每种卦象均附事业、学业、财运、感情、健康、出行、人际、抉择八类场景参考。慎重场合常连续掷三次圣杯，这里的“三”是次数，不是筊杯数量。结果由本机随机数生成，仅供民俗文化体验与娱乐。",
             style = JwType.small.copy(color = palette.inkFaint),
         )
         Spacer(Modifier.height(16.dp))
