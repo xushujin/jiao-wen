@@ -86,10 +86,13 @@ import com.jiaowen.app.ui.components.NeuButton
 import com.jiaowen.app.ui.components.NeuButtonStyle
 import com.jiaowen.app.ui.components.NeuCard
 import com.jiaowen.app.ui.components.OrnamentDivider
+import com.jiaowen.app.ui.components.ResultCard
+import com.jiaowen.app.ui.components.ResultExportDialog
 import com.jiaowen.app.ui.components.ScenarioReadingList
 import com.jiaowen.app.ui.components.SectionTag
 import com.jiaowen.app.ui.components.TossStage
 import com.jiaowen.app.ui.components.VerdictSeal
+import com.jiaowen.app.ui.components.verdictColor
 import com.jiaowen.app.ui.components.neuInset
 import com.jiaowen.app.ui.theme.JwType
 import com.jiaowen.app.ui.theme.JwPalette
@@ -115,7 +118,6 @@ fun AskScreen(
     onResetRound: (Boolean) -> Unit,
     onThemeClick: () -> Unit,
     onClack: () -> Unit,
-    onVerdict: (Verdict, Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalJwPalette.current
@@ -124,6 +126,7 @@ fun AskScreen(
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
     var showRuleDialog by rememberSaveable { mutableStateOf(false) }
+    var exportRound by remember { mutableStateOf<TossRound?>(null) }
     var columnTopInRoot by remember { mutableIntStateOf(0) }
     var resultTopInRoot by remember { mutableIntStateOf(0) }
 
@@ -135,6 +138,15 @@ fun AskScreen(
             val target = (contentTop - marginPx).coerceIn(0, scrollState.maxValue)
             scrollState.animateScrollTo(target)
         }
+    }
+
+    exportRound?.let { round ->
+        val reading = remember(round.mask) { JiaobeiRules.readingForMask(round.mask) }
+        ResultExportDialog(
+            reading = reading,
+            round = round,
+            onDismiss = { exportRound = null },
+        )
     }
 
     Column(
@@ -187,9 +199,6 @@ fun AskScreen(
             val round = ask.round
             if (round != null) {
                 val reading = remember(round.mask) { JiaobeiRules.readingForMask(round.mask) }
-                LaunchedEffect(round.roundId, reading.verdict) {
-                    onVerdict(reading.verdict, round.roundId)
-                }
                 ResultCard(
                     reading = reading,
                     round = round,
@@ -204,6 +213,7 @@ fun AskScreen(
                         )
                     },
                     onAskAnother = { onResetRound(true) },
+                    onSaveImage = { exportRound = round },
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .padding(top = 14.dp)
@@ -434,132 +444,6 @@ private fun ModePill(
 }
 
 @Composable
-private fun ResultCard(
-    reading: Reading,
-    round: TossRound,
-    onShare: () -> Unit,
-    onAskAnother: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalJwPalette.current
-    val verdictTint = verdictColor(round.mask, palette)
-    NeuCard(
-        modifier = modifier.fillMaxWidth(),
-        radius = 26.dp,
-        elevation = 7.dp,
-        contentPadding = PaddingValues(18.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            VerdictSeal(verdict = reading.verdict, size = 70.dp, rotation = -4f)
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                BasicText(
-                    text = "卦象 · ${reading.verdict.alias}",
-                    style = JwType.label.copy(color = verdictTint),
-                )
-                Spacer(Modifier.height(2.dp))
-                BasicText(
-                    text = reading.verdict.title,
-                    style = JwType.verdict.copy(color = palette.ink),
-                )
-                Spacer(Modifier.height(2.dp))
-                BasicText(
-                    text = reading.poem,
-                    style = JwType.poem.copy(color = palette.inkSoft),
-                )
-            }
-        }
-        Spacer(Modifier.height(13.dp))
-        OrnamentDivider()
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = "筊面",
-                style = JwType.label.copy(color = palette.inkFaint),
-            )
-            Spacer(Modifier.width(8.dp))
-            reading.faces.forEachIndexed { index, face ->
-                FaceBadge(face = face, showSideLabel = true)
-                if (index != reading.faces.lastIndex) Spacer(Modifier.width(6.dp))
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        BasicText(
-            text = reading.summary,
-            style = JwType.body.copy(color = palette.ink),
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .neuInset(palette = palette, radius = 16.dp, depth = 2.5.dp)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(17.dp)
-                    .background(verdictTint, RoundedCornerShape(2.dp)),
-            )
-            Spacer(Modifier.width(9.dp))
-            BasicText(
-                text = reading.advice,
-                style = JwType.bodyMedium.copy(color = palette.ink, fontSize = 13.5.sp),
-            )
-        }
-        Spacer(Modifier.height(14.dp))
-        OrnamentDivider()
-        Spacer(Modifier.height(10.dp))
-        ScenarioReadingList(readings = reading.scenarios)
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NeuButton(
-                text = "分享此卦",
-                onClick = onShare,
-                icon = JwIcon.SHARE,
-                modifier = Modifier.weight(1f),
-                contentDescription = "分享本次卦象",
-            )
-            NeuButton(
-                text = "另问一事",
-                onClick = onAskAnother,
-                style = NeuButtonStyle.SECONDARY,
-                modifier = Modifier.weight(1f),
-                contentDescription = "清空问题并重新开始",
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (round.recordId != null) {
-                JwIcon(icon = JwIcon.CHECK, tint = palette.inkFaint, size = 13.dp)
-                Spacer(Modifier.width(4.dp))
-                BasicText(
-                    text = "已记入卦历 · ${TimeFormat.short(round.createdAt)} · ${round.source.label}",
-                    style = JwType.small.copy(color = palette.inkFaint, fontSize = 11.sp),
-                    maxLines = 1,
-                )
-            } else {
-                BasicText(
-                    text = "本次结果未能写入卦历",
-                    style = JwType.small.copy(color = palette.danger, fontSize = 11.sp),
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        BasicText(
-            text = JiaobeiRules.RULE_SUMMARY,
-            style = JwType.small.copy(color = palette.inkFaint, fontSize = 10.5.sp, textAlign = TextAlign.Center),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
 private fun RuleDialog(onDismiss: () -> Unit) {
     val palette = LocalJwPalette.current
     JwDialog(onDismissRequest = onDismiss) {
@@ -621,8 +505,3 @@ private fun RuleLine(title: String, faces: String, description: String, tint: Co
 private fun unavailableReason(availability: SensorAvailability): String =
     (availability as? SensorAvailability.Unavailable)?.reason ?: "传感器不可用"
 
-private fun verdictColor(mask: Int, palette: JwPalette): Color = when (JiaobeiRules.verdictForMask(mask)) {
-    Verdict.SHENG -> palette.verdictSheng
-    Verdict.YANG -> palette.verdictYang
-    Verdict.YIN -> palette.verdictYin
-}

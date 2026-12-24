@@ -106,7 +106,6 @@ fun JiaoWenApp(viewModel: AppViewModel) {
                     onResetRound = viewModel::resetRound,
                     onThemeClick = { showThemeSheet = true },
                     onClack = viewModel::playClackSound,
-                    onVerdict = { verdict, roundId -> viewModel.playVerdictSound(verdict, roundId) },
                 )
 
                 AppTab.HISTORY -> HistoryScreen(

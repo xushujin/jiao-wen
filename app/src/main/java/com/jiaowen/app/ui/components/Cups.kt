@@ -49,8 +49,8 @@ private fun DrawScope.drawCupShadow(
     alpha: Float,
     strength: Float,
 ) {
-    val topLeft = Offset(groundCenter.x - cupSize * 0.33f, groundCenter.y + cupSize * 0.10f)
-    val size = Size(cupSize * 0.66f, cupSize * 0.17f)
+    val topLeft = Offset(groundCenter.x - cupSize * 0.36f, groundCenter.y + cupSize * 0.20f)
+    val size = Size(cupSize * 0.72f, cupSize * 0.16f)
     drawOval(
         brush = Brush.radialGradient(
             colors = listOf(
@@ -59,7 +59,7 @@ private fun DrawScope.drawCupShadow(
                 Color.Transparent,
             ),
             center = Offset(groundCenter.x, topLeft.y + size.height * 0.42f),
-            radius = cupSize * 0.36f,
+            radius = cupSize * 0.40f,
         ),
         topLeft = topLeft,
         size = size,
@@ -103,8 +103,8 @@ fun DrawScope.drawEmptyAltarCups(
     yinBitmap: ImageBitmap,
     yangBitmap: ImageBitmap,
 ) {
-    val offsets = listOf(-cupSize * 0.72f, cupSize * 0.72f)
-    val rotations = listOf(-8f, 8f)
+    val offsets = listOf(-cupSize * 0.56f, cupSize * 0.56f)
+    val rotations = listOf(-7f, 7f)
     val bitmaps = listOf(yinBitmap, yangBitmap)
     offsets.forEachIndexed { index, offsetX ->
         drawCupShadow(
@@ -223,7 +223,7 @@ fun TossStage(
         val level = motionLevel().coerceIn(0f, 1f)
         val center = Offset(size.width / 2f, size.height / 2f + 2.dp.toPx())
         val discRadius = min(size.width * 0.36f, size.height * 0.45f)
-        val cupSize = discRadius * 0.92f
+        val cupSize = discRadius * 0.86f
 
         drawCircle(
             color = palette.accent.copy(alpha = 0.06f + 0.16f * level),
@@ -307,9 +307,9 @@ fun TossStage(
 
         val finalFaces = round?.mask?.let(JiaobeiRules::facesFromMask)
             ?: List(JiaobeiRules.CUP_COUNT) { CupFace.YIN }
-        val baseX = floatArrayOf(-cupSize * 0.70f, cupSize * 0.70f)
+        val baseX = floatArrayOf(-cupSize * 0.62f, cupSize * 0.62f)
         val baseY = floatArrayOf(cupSize * 0.04f, -cupSize * 0.02f)
-        val baseRotation = floatArrayOf(-6f, 7f)
+        val baseRotation = floatArrayOf(-5f, 4f)
         val spins = intArrayOf(2, -2)
         val p = progress.value
 

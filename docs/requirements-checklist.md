@@ -32,6 +32,7 @@
 | 23 | 二进制 / 格式解析用真实文件验证 | `app/src/test/resources/fixtures/`、`ApkDownloaderTest`、`GitHubReleaseParserTest`、模拟器更新流程 | 真实 GitHub API JSON（termux v0.118.3）解析；真实 PNG 下载后用 `ImageIO` 解码；真实 37 MB APK 下载、SHA-256 校验、签名校验并由系统安装 | 已验证 |
 | 24 | 使用跨平台框架实现 | — | 需求与「原生 Android」冲突，按原生实现并在 README 第 1 节说明 | 假设 / 取舍（未实现跨平台） |
 | 25 | 不确定处明确标注，不把未验证说成通过 | `README.md` 11.3 节、本表状态列 | 列出物理手机传感器、无传感器降级、真实仓库在线更新成功路径、音效听感等未验证项 | 已验证（文档透明） |
-| 26 | 投掷与落定音效 | `res/raw/*.wav`、`audio/SoundEffects.kt`、`AppViewModel.toss`、`TossStage` 落地回调 | 3 个真实 PCM WAV（16-bit / 44.1kHz mono）：两段衣物/风声、两杯先后落地 + 多次弹跳木纹共振、圣杯木杯轻叩；SoundPool 接入抛起 / 落地 / 揭晓时机 | 已验证（代码与资源打包、投掷调用链）；模拟器 -no-audio 未实际听音 |
-| 27 | 筊杯美术与动态效果 | `drawable-nodpi/jiaobei_*.png`、`ui/components/Cups.kt` | 生图接口重新生成精致朱漆凸背并抠图；平面杯复用同一轮廓并填以新檀木纹，保证成对；透明 PNG 资源；多关键帧拟人动作（握杯→后引→前甩→脱手翻滚→落地轻弹→停稳）、运动拖尾与落地涟漪 | 已实现并经模拟器截图与投掷流程复核 |
+| 26 | 投掷与落定音效 | `res/raw/toss_swoosh.wav`、`toss_clack.wav`、`audio/SoundEffects.kt`、`AppViewModel.toss`、`TossStage` 落地回调 | 真实录音剪辑（Mixkit Sound Effects Free License）：Fast whoosh transition 挥动声；Small wood plank pile drop + Wood hard hit + Wood plank dominoes fall 合成双杯错开落地与三次轻弹；移除圣杯提示音 | 已验证（资源打包、播放调用链）；模拟器 -no-audio 未实际听音 |
+| 27 | 筊杯美术与动态效果 | `drawable-nodpi/jiaobei_*.png`、`ui/components/Cups.kt` | 按用户确认的目标参考图裁切抠图：朱漆凸背（高光/木纹/金边/侧壁）+ 同色系木纹平面；透明 PNG；多关键帧拟人动作（握杯→后引→前甩→脱手翻滚→落地轻弹→停稳）、拖尾与涟漪 | 已实现并经模拟器截图与投掷流程复核 |
 | 28 | App Logo 与自适应图标 | `drawable-nodpi/jiaobei_logo.png`、`ic_launcher_foreground.png`、`mipmap-anydpi/ic_launcher*.xml`、`Chrome.kt`、`AboutScreen.kt` | 生图接口生成双月牙金云纹徽标，抠图后用于顶栏 / 关于页；自适应图标前景 + 深墨底 `#16100E`，含 monochrome 层 | 已实现并经模拟器桌面、关于页截图复核 |
+| 29 | 掷筊结果可下载为与界面一致的图片 | `ui/components/ResultCard.kt`、`util/ImageExport.kt`、`AskScreen`、`HistoryScreen` | 结果卡与卦历详情均可打开「结果图片预览」；用 GraphicsLayer 实时捕获同一套 ResultCard（隐藏操作按钮），保存到相册 `Pictures/JiaoWen`；模拟器实测保存 1080×2046 PNG 并拉取确认内容完整 | 已验证（Android 10+ MediaStore）；Android 9 专属目录回退未在 API 28 设备实测 |

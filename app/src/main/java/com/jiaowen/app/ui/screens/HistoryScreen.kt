@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jiaowen.app.R
 import com.jiaowen.app.data.db.HistoryRecord
+import com.jiaowen.app.ui.TossRound
 import com.jiaowen.app.domain.JiaobeiRules
 import com.jiaowen.app.domain.Verdict
 import com.jiaowen.app.ui.components.FaceBadge
@@ -59,6 +60,7 @@ import com.jiaowen.app.ui.components.NeuButton
 import com.jiaowen.app.ui.components.NeuButtonStyle
 import com.jiaowen.app.ui.components.NeuCard
 import com.jiaowen.app.ui.components.OrnamentDivider
+import com.jiaowen.app.ui.components.ResultExportDialog
 import com.jiaowen.app.ui.components.SectionTag
 import com.jiaowen.app.ui.components.ScenarioReadingList
 import com.jiaowen.app.ui.components.SoftIconButton
@@ -95,6 +97,7 @@ fun HistoryScreen(
     val filter = HistoryFilter.entries.firstOrNull { it.name == filterName } ?: HistoryFilter.ALL
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleteTarget by remember { mutableStateOf<HistoryRecord?>(null) }
+    var exportRecord by remember { mutableStateOf<HistoryRecord?>(null) }
     var showClearConfirm by rememberSaveable { mutableStateOf(false) }
 
     val filtered = remember(history, filter) {
@@ -213,6 +216,7 @@ fun HistoryScreen(
             record = selectedRecord,
             onDismiss = { selectedId = null },
             onToggleFavorite = { onToggleFavorite(selectedRecord) },
+            onSaveImageRequest = { exportRecord = it },
             onShare = {
                 sharePlainText(
                     context = context,
@@ -227,6 +231,23 @@ fun HistoryScreen(
                 selectedId = null
                 deleteTarget = selectedRecord
             },
+        )
+    }
+
+    exportRecord?.let { record ->
+        val round = remember(record.id) {
+            TossRound(
+                roundId = record.id,
+                mask = record.facesMask,
+                source = record.source,
+                createdAt = record.createdAt,
+                recordId = record.id,
+            )
+        }
+        ResultExportDialog(
+            reading = record.reading,
+            round = round,
+            onDismiss = { exportRecord = null },
         )
     }
 
@@ -338,6 +359,7 @@ private fun HistoryDetailDialog(
     record: HistoryRecord,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onSaveImageRequest: (HistoryRecord) -> Unit,
     onShare: () -> Unit,
     onDeleteRequest: () -> Unit,
 ) {
@@ -455,7 +477,16 @@ private fun HistoryDetailDialog(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            SoftIconButton(
+                icon = JwIcon.DOWNLOAD,
+                onClick = { onSaveImageRequest(record) },
+                contentDescription = "保存为图片",
+                size = 36.dp,
+                inset = true,
+            )
+            Spacer(Modifier.width(14.dp))
             SoftIconButton(
                 icon = JwIcon.TRASH,
                 onClick = onDeleteRequest,

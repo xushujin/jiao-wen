@@ -16,7 +16,6 @@ import com.jiaowen.app.data.update.ApkVerification
 import com.jiaowen.app.data.update.UpdateCheckResult
 import com.jiaowen.app.di.AppContainer
 import com.jiaowen.app.domain.AppTheme
-import com.jiaowen.app.domain.Verdict
 import com.jiaowen.app.domain.TossGenerator
 import com.jiaowen.app.domain.TossSource
 import com.jiaowen.app.domain.TossTiming
@@ -90,7 +89,6 @@ class AppViewModel(
 
     private var roundCounter = 0L
     private var downloadJob: Job? = null
-    private val chimePlayedRounds = mutableSetOf<Long>()
 
     fun selectTab(tab: AppTab) {
         _tab.value = tab
@@ -168,15 +166,8 @@ class AppViewModel(
         )
     }
 
-    /** 由筊盘动画在落地帧回调，播放筊杯撞击声。 */
+    /** 由筊盘动画在落地帧回调，播放真实木板落地与弹跳声。 */
     fun playClackSound() = soundEffects.playClack()
-
-    /** 圣杯揭晓时播放轻鸣；同一轮只播放一次，避免旋转屏幕后重复。 */
-    fun playVerdictSound(verdict: Verdict, roundId: Long) {
-        if (chimePlayedRounds.add(roundId)) {
-            soundEffects.playVerdict(verdict)
-        }
-    }
 
     fun startSensors() = sensorController.start()
 
